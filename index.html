@@ -310,7 +310,7 @@ async function del(col,id){D[col]=D[col].filter(x=>x.id!==id);render();if(mode==
 const RT_DEF='https://programa-de-mantenimiento-f9ece-default-rtdb.firebaseio.com',RT_NODE='cetemin-tmp';
 const FB_MEDIA='__media_local__',FB_MAX=9000000,FB_POLL=5000;
 const rtBase=()=>{let u='';try{u=localStorage.getItem('cet-rtdb-url')||''}catch(e){}return(u||RT_DEF).replace(/\/+$/,'')};
-const rtUrl=p=>rtBase()+'/'+RT_NODE+(p?'/'+p:'')+'.json';
+const rtUrl=p=>rtBase()+'/'+RT_NODE+'.json';
 const NUBE={st:'con',ready:false,ap:false,t:null,busy:false,poll:null,armed:false,seen:'',last:'',err:'',code:'',warned:false,base:null,
  cli:(()=>{try{let c=localStorage.getItem('cet-nube-cli');if(!c){c=Math.random().toString(36).slice(2,10);localStorage.setItem('cet-nube-cli',c)}return c}catch(e){return Math.random().toString(36).slice(2,10)}})()+'-'+Math.random().toString(36).slice(2,6)};
 try{NUBE.base=JSON.parse(localStorage.getItem('cet-nube-base')||'null')}catch(e){NUBE.base=null}
