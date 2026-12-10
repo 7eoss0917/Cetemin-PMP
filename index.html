@@ -307,7 +307,7 @@ async function del(col,id){D[col]=D[col].filter(x=>x.id!==id);render();if(mode==
    Las fotos y firmas (imágenes dataURL) no se suben; quedan en el dispositivo que las tomó.
    La clave del copiloto IA (cet-ia-key) no forma parte de D y no se sube.
    Si la base está en otra región, la URL correcta se toma sola del mensaje de error, o se fija con localStorage 'cet-rtdb-url'. */
-const RT_DEF='https://programa-de-mantenimiento-f9ece-default-rtdb.firebaseio.com',RT_NODE='cetemin-tmp';
+const RT_DEF='https://programa-de-mantenimiento-f9ecs-default-rtdb.firebaseio.com',RT_NODE='cetemin-tmp';
 const FB_MEDIA='__media_local__',FB_MAX=9000000,FB_POLL=5000;
 const rtBase=()=>{let u='';try{u=localStorage.getItem('cet-rtdb-url')||''}catch(e){}return(u||RT_DEF).replace(/\/+$/,'')};
 const rtUrl=()=>RT_DEF+'/cetemin-tmp.json';
