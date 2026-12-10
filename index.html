@@ -304,7 +304,7 @@ async function del(col,id){D[col]=D[col].filter(x=>x.id!==id);render();if(mode==
    Todo D se guarda en la clave ceteminTmp de la raíz. GET al abrir y cada 5 s; PATCH {ceteminTmp:D} al guardar.
    Las fotos y firmas (imágenes dataURL) no se suben, para que la consulta cada 5 s sea liviana; quedan en el dispositivo que las tomó.
    La clave del copiloto IA (cet-ia-key) no forma parte de D y no se sube. */
-const FB_DB='https://programa-de-mantenimiento-f9ece-default-rtdb.firebaseio.com/';
+const FB_DB='https://programa-de-mantenimient-f9ece-default-rtdb.firebaseio.com/';
 const FB_URL=FB_DB.replace(/\/+$/,'')+'/.json';
 const FB_MEDIA='__media_local__',FB_POLL=5000;
 const NUBE={st:'con',ready:false,ap:false,t:null,busy:false,poll:null,armed:false,seen:'',last:'',err:'',code:''};
