@@ -300,86 +300,58 @@ function restoreSnap(t){const o=JSON.parse(t);COLS.forEach(c=>D[c]=Array.isArray
 async function save(col,o){o=JSON.parse(JSON.stringify(o));if(!o.id)o.id=uid();const i=D[col].findIndex(x=>x.id===o.id);if(i>=0)D[col][i]=o;else D[col].push(o);render();
  if(mode==='db'){try{const r={...o};delete r.id;await db.collection(col).doc(o.id).set(r)}catch(e){toast('No se pudo guardar: '+(e.message||e))}}else lsSave();return o}
 async function del(col,id){D[col]=D[col].filter(x=>x.id!==id);render();if(mode==='db'){try{await db.collection(col).doc(id).delete()}catch(e){toast('No se pudo eliminar: '+(e.message||e))}}else lsSave()}
-/* ---------- Nube: Firebase Realtime Database por API REST (solo fetch, sin SDK y sin ?key=), nodo /cetemin-tmp ----------
-   Al cargar y cada 5 s se consulta la nube; al guardar se sube con PUT. Antes de subir se comprueba si otro equipo cambió la
-   nube y se combinan los registros (por id) para no pisar ediciones recientes; tras cada PUT se relee la nube para confirmar
-   que los cambios propios quedaron (si otro equipo escribió al mismo tiempo, se vuelven a aplicar). El nodo guarda {datosJson, rev, actualizado, cliente, conteo}.
-   Las fotos y firmas (imágenes dataURL) no se suben; quedan en el dispositivo que las tomó.
-   La clave del copiloto IA (cet-ia-key) no forma parte de D y no se sube.
-   Si la base está en otra región, la URL correcta se toma sola del mensaje de error, o se fija con localStorage 'cet-rtdb-url'. */
-const RT_DEF='https://'+'programa-de-mantenimiento-f9ece-default-rtdb'+'.firebaseio.com',RT_NODE='cetemin-tmp';
-const FB_MEDIA='__media_local__',FB_MAX=9000000,FB_POLL=5000;
-const rtBase=()=>{let u='';try{u=localStorage.getItem('cet-rtdb-url')||''}catch(e){}return(u||RT_DEF).replace(/\/+$/,'')};
-const rtUrl=()=>RT_DEF+'/cetemin-tmp.json';
-const NUBE={st:'con',ready:false,ap:false,t:null,busy:false,poll:null,armed:false,seen:'',last:'',err:'',code:'',warned:false,base:null,
- cli:(()=>{try{let c=localStorage.getItem('cet-nube-cli');if(!c){c=Math.random().toString(36).slice(2,10);localStorage.setItem('cet-nube-cli',c)}return c}catch(e){return Math.random().toString(36).slice(2,10)}})()+'-'+Math.random().toString(36).slice(2,6)};
-try{NUBE.base=JSON.parse(localStorage.getItem('cet-nube-base')||'null')}catch(e){NUBE.base=null}
+/* ---------- Nube: Firebase Realtime Database por fetch() a la raíz /.json ----------
+   Todo D se guarda en la clave ceteminTmp de la raíz. GET al abrir y cada 5 s; PATCH {ceteminTmp:D} al guardar.
+   Las fotos y firmas (imágenes dataURL) no se suben, para que la consulta cada 5 s sea liviana; quedan en el dispositivo que las tomó.
+   La clave del copiloto IA (cet-ia-key) no forma parte de D y no se sube. */
+const FB_DB='https://programa-de-mantenimiento-f9ece-default-rtdb.firebaseio.com/';
+const FB_URL=FB_DB.replace(/\/+$/,'')+'/.json';
+const FB_MEDIA='__media_local__',FB_POLL=5000;
+const NUBE={st:'con',ready:false,ap:false,t:null,busy:false,poll:null,armed:false,seen:'',last:'',err:'',code:''};
 const NUBE_TXT={ok:['● Conectado a la nube','#3fb950'],sync:['● Guardando en la nube…','#3fb950'],con:['● Conectando a la nube…','#b9bdc2'],off:['● Modo local','#f2b705']};
 function nubeMode(){const el=$('#mode');if(!el)return;let[t,c]=NUBE_TXT[NUBE.st]||NUBE_TXT.off;if(NUBE.st==='off')t='● Modo local ('+(NUBE.code||'sin red')+')';el.textContent=t;el.style.color=c;el.style.fontWeight='600';
  let em=document.getElementById('modeerr');if(!em){em=document.createElement('small');em.id='modeerr';em.style.cssText='display:block;text-align:center;font-size:11px;line-height:1.3;color:#f2b705;word-break:break-word;margin-top:2px';el.insertAdjacentElement('afterend',em)}
  em.textContent=NUBE.st==='off'&&NUBE.err?String(NUBE.err).slice(0,180):'';
- el.title=NUBE.st==='ok'?'Sincronizado con Firebase Realtime Database'+(NUBE.last?' · última actualización '+new Date(NUBE.last).toLocaleString('es-PE'):''):NUBE.st==='off'?'Los cambios se guardan en este navegador y se suben solos cuando vuelva la conexión.':''}
+ el.title=NUBE.st==='ok'?'Sincronizado con Firebase'+(NUBE.last?' · última lectura '+new Date(NUBE.last).toLocaleString('es-PE'):''):NUBE.st==='off'?'Los cambios se guardan en este navegador y se suben solos cuando vuelva la conexión.':''}
 function nubeSet(st){NUBE.st=st;if(st==='ok'){NUBE.code='';NUBE.err=''}nubeMode()}
-function nubeFail(code,msg){NUBE.code=String(code);NUBE.err=msg||'';console.error('[Realtime Database]',NUBE.code,NUBE.err);nubeSet('off')}
+function nubeFail(code,msg){NUBE.code=String(code);NUBE.err=msg||'';console.error('[Firebase]',NUBE.code,NUBE.err);nubeSet('off')}
 const nubeDirty=v=>{try{v?localStorage.setItem('cet-nube-dirty',String(v)):localStorage.removeItem('cet-nube-dirty')}catch(e){}},nubeDirtyAt=()=>{try{return +localStorage.getItem('cet-nube-dirty')||0}catch(e){return 0}};
-const nubeRep=(k,v)=>typeof v==='string'&&v.length>1500&&/^data:/.test(v)?FB_MEDIA:v;
-const nubeStrip=()=>JSON.stringify(D,nubeRep);
-function nubeSetBase(str){try{NUBE.base=JSON.parse(str)}catch(e){NUBE.base=null}try{localStorage.setItem('cet-nube-base',str)}catch(e){}}
+const nubeData=()=>JSON.parse(JSON.stringify(D,(k,v)=>typeof v==='string'&&v.length>1500&&/^data:/.test(v)?FB_MEDIA:v));
 function nubeMedia(rem,loc){if(rem===FB_MEDIA)return typeof loc==='string'&&loc?loc:FB_MEDIA;if(Array.isArray(rem))return rem.map((x,i)=>nubeMedia(x,Array.isArray(loc)?loc[i]:undefined));
  if(rem&&typeof rem==='object'){const o={};for(const k in rem)o[k]=nubeMedia(rem[k],loc&&typeof loc==='object'?loc[k]:undefined);return o}return rem}
-async function nubeFetch(url,opt){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);
- try{const r=await fetch(url,{...opt,signal:ac.signal,cache:'no-store'});let j=null,txt='';try{txt=await r.text();j=JSON.parse(txt)}catch(e){j=undefined}return{s:r.status,ok:r.ok&&j!==undefined,j,txt}}
- catch(e){return{s:0,ok:false,j:null,e:e.name==='AbortError'?'La nube no respondió en 12 s':(e.message||String(e))}}finally{clearTimeout(to)}}
-function nubeErr(r){if(!r.s)return['sin red',r.e||'No se pudo contactar a '+rtBase()];
- const m=r.j&&typeof r.j==='object'&&r.j.error?String(r.j.error):String(r.txt||'').slice(0,160);return['HTTP '+r.s,m||'Respuesta no válida de la nube']}
-/* Si la base vive en otra región, Firebase responde con la URL correcta: se guarda y se reintenta. */
-function nubeRedirect(r){const m=String(r&&(r.j&&r.j.error||r.txt)||'').match(/https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:firebasedatabase\.app|firebaseio\.com)/i);
- if(m&&m[0].replace(/\/+$/,'')!==rtBase()){try{localStorage.setItem('cet-rtdb-url',m[0])}catch(e){}console.warn('[Realtime Database] URL de la base cambiada a',m[0]);return true}return false}
-function nubeFailR(r){const[c,m]=nubeErr(r);nubeFail(c,m)}
-/* Datos remotos: formato propio {datosJson} o el objeto D directo */
-function nubeRemote(n){if(!n||typeof n!=='object')return null;if(typeof n.datosJson==='string'){try{const R=JSON.parse(n.datosJson);return R&&typeof R==='object'?R:null}catch(e){return null}}
- return COLS.some(c=>Array.isArray(n[c]))?n:null}
-/* Cambios locales desde la última versión sincronizada (por colección e id). null = sin referencia previa. */
-function nubeDiff(){const b=NUBE.base;if(!b||typeof b!=='object')return null;const ch=[];
- COLS.forEach(c=>{const bm=new Map((Array.isArray(b[c])?b[c]:[]).map(x=>[x&&x.id,JSON.stringify(x)])),seen=new Set();
-  (D[c]||[]).forEach(x=>{const id=x&&x.id;seen.add(id);if(bm.get(id)!==JSON.stringify(x,nubeRep))ch.push([c,id,x])});
-  bm.forEach((s,id)=>{if(!seen.has(id))ch.push([c,id,null])})});return ch}
-/* Incorpora el nodo remoto: base remota + cambios locales pendientes encima. Devuelve true si hubo datos válidos. */
-function nubeIngest(n,fromPush){const R=nubeRemote(n);if(!R)return false;let ch=nubeDiff();
- if(ch===null){const da=nubeDirtyAt();ch=da&&Date.parse(n.actualizado||0)<da?COLS.flatMap(c=>(D[c]||[]).map(x=>[c,x&&x.id,x])):[]}
- /* solo los cambios locales que la nube todavía no tiene */
- ch=ch.filter(([c,id,x])=>{const r=(Array.isArray(R[c])?R[c]:[]).find(y=>y&&y.id===id);return x===null?!!r:!r||JSON.stringify(r)!==JSON.stringify(x,nubeRep)});
- NUBE.ap=true;try{COLS.forEach(c=>{if(!Array.isArray(R[c]))return;const loc=new Map((D[c]||[]).map(x=>[x&&x.id,x]));D[c]=R[c].map(x=>nubeMedia(x,loc.get(x&&x.id)))});
-  ch.forEach(([c,id,x])=>{if(!Array.isArray(D[c]))D[c]=[];const i=D[c].findIndex(y=>y&&y.id===id);if(x===null){if(i>=0)D[c].splice(i,1)}else if(i>=0)D[c][i]=x;else D[c].push(x)});
-  try{if(typeof migrate==='function')migrate()}catch(e){}
-  try{localStorage.setItem(LSK,JSON.stringify(D))}catch(e){lsFail(e)}}finally{NUBE.ap=false}
- nubeSetBase(JSON.stringify(R));NUBE.seen=n.rev||'';NUBE.last=n.actualizado||'';
- if(ch.length){nubeDirty(Date.now());if(!fromPush&&!NUBE.t)NUBE.t=setTimeout(nubePush,300)}else if(!NUBE.t)nubeDirty(0);return true}
+/* Firebase no guarda listas vacías ni valores null, y puede devolver una lista como objeto {0:…,1:…}: se reconstruyen. */
+function nubeArr(v){if(Array.isArray(v))return v.map(nubeArr);if(v&&typeof v==='object'){const ks=Object.keys(v);if(ks.length&&ks.every(k=>/^\d+$/.test(k))){const a=[];ks.forEach(k=>a[+k]=nubeArr(v[k]));return a.filter(x=>x!=null)}const o={};for(const k in v)o[k]=nubeArr(v[k]);return o}return v}
+const FB_LISTS=['fotos','resultados','nc','items','energias','loto','personal','rep'];
+function nubeFix(r){const o={};COLS.forEach(c=>{let a=nubeArr(r[c]);a=Array.isArray(a)?a.filter(x=>x&&typeof x==='object'):[];
+  const loc=new Map((D[c]||[]).map(x=>[x&&x.id,x])),ak=new Set(FB_LISTS);[...(D[c]||[]),...a].forEach(x=>{for(const k in x)if(Array.isArray(x[k]))ak.add(k)});
+  o[c]=a.map(x=>{const l=loc.get(x.id);ak.forEach(k=>{if(!(k in x)&&(!l||Array.isArray(l[k])))x[k]=[]});if(l)for(const k in l)if(!(k in x)&&Array.isArray(l[k]))x[k]=[];return nubeMedia(x,l)})});return o}
+function nubeApply(data){const o=nubeFix(data);NUBE.ap=true;try{COLS.forEach(c=>{D[c]=o[c]});try{if(typeof migrate==='function')migrate()}catch(e){}
+  try{localStorage.setItem(LSK,JSON.stringify(D))}catch(e){lsFail(e)}}finally{NUBE.ap=false}}
+async function nubeSend(){const r=await fetch(FB_URL,{method:'PATCH',body:JSON.stringify({ceteminTmp:nubeData()})});
+ let j=null;try{j=await r.json()}catch(e){}return{r,j}}
+const nubeHttp=(r,j)=>nubeFail('HTTP '+r.status,j&&j.error?String(j.error):r.statusText||'');
+const nubeNet=e=>nubeFail('sin red',(e&&e.message)||String(e));
 function nubeQueue(){if(NUBE.ap||!NUBE.armed)return;nubeDirty(Date.now());if(!NUBE.ready)return;clearTimeout(NUBE.t);NUBE.t=setTimeout(nubePush,500);if(NUBE.st!=='off')nubeSet('sync')}
-async function nubePush(){NUBE.t=null;if(NUBE.busy){NUBE.t=setTimeout(nubePush,400);return}NUBE.busy=true;let again=false;
- try{const h=await nubeFetch(rtUrl('rev'));
-  if(!h.ok){if(nubeRedirect(h))again=true;else{nubeFailR(h);return}}
-  else if(h.j!==null&&h.j!==NUBE.seen){const f=await nubeFetch(rtUrl());if(!f.ok){nubeFailR(f);return}if(nubeIngest(f.j,true))render()}
-  if(again)return;
-  const s=nubeStrip();
-  if(new Blob([s]).size>FB_MAX){nubeFail('datos-muy-grandes','Los datos superan el tamaño máximo para subir a la nube');if(!NUBE.warned){NUBE.warned=true;toast('No se pudo subir a la nube: los datos son demasiado grandes. Siguen guardados en este navegador; exporte un respaldo JSON.',8000)}return}
-  const now=new Date().toISOString(),rev=NUBE.cli+'|'+now;
-  const body={datosJson:s,rev,actualizado:now,cliente:NUBE.cli,app:'cetemin-pmp',conteo:Object.fromEntries(COLS.map(c=>[c,(D[c]||[]).length]))};
-  const r=await nubeFetch(rtUrl(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(r.ok){NUBE.seen=rev+'#confirmar';NUBE.last=now;NUBE.ready=true;if(!NUBE.t)nubeDirty(0);nubeSet(NUBE.t?'sync':'ok')}else if(nubeRedirect(r))again=true;else nubeFailR(r)}
- finally{NUBE.busy=false;if(again&&!NUBE.t)NUBE.t=setTimeout(nubePush,0)}}
-async function nubePoll(){if(NUBE.busy||NUBE.t)return;NUBE.busy=true;let up=false,retry=false;
- try{const first=!NUBE.ready;let n;
-  const h=await nubeFetch(first?rtUrl():rtUrl('rev'));
-  if(!h.ok){if(nubeRedirect(h))retry=true;else nubeFailR(h);return}
-  if(first)n=h.j;else if(h.j===null||h.j!==NUBE.seen){const f=await nubeFetch(rtUrl());if(!f.ok){nubeFailR(f);return}n=f.j}else n=undefined;
-  if(n!==undefined){if(nubeRemote(n)){if(nubeIngest(n))render()}else{up=true;return}}
-  NUBE.ready=true;if(NUBE.st!=='sync'&&!NUBE.t)nubeSet('ok')}
- finally{NUBE.busy=false;if(up){NUBE.ready=true;NUBE.base=null;if(!NUBE.t)NUBE.t=setTimeout(nubePush,0)}if(retry)setTimeout(nubePoll,0)}}
+async function nubePush(){NUBE.t=null;if(NUBE.busy){NUBE.t=setTimeout(nubePush,400);return}NUBE.busy=true;
+ try{const{r,j}=await nubeSend();
+  if(r.ok){NUBE.seen=JSON.stringify(j&&j.ceteminTmp!==undefined?j.ceteminTmp:null);if(!NUBE.t)nubeDirty(0);nubeSet(NUBE.t?'sync':'ok')}else nubeHttp(r,j)}
+ catch(e){nubeNet(e)}finally{NUBE.busy=false}}
+async function nubePoll(){if(NUBE.busy||NUBE.t)return;NUBE.busy=true;let up=false;
+ try{const r=await fetch(FB_URL,{cache:'no-store'});let data=null;try{data=await r.json()}catch(e){}
+  if(!r.ok){nubeHttp(r,data);return}
+  NUBE.last=new Date().toISOString();
+  if(!(data&&data.ceteminTmp)){up=true;return}
+  /* cambios hechos sin conexión que todavía no se subieron: se suben en vez de sobrescribirlos */
+  if(nubeDirtyAt()){up=true;return}
+  const s=JSON.stringify(data.ceteminTmp);
+  if(s!==NUBE.seen){NUBE.seen=s;nubeApply(data.ceteminTmp);render()}
+  NUBE.ready=true;if(!NUBE.t)nubeSet('ok')}
+ catch(e){nubeNet(e)}
+ finally{NUBE.busy=false;if(up){NUBE.ready=true;if(!NUBE.t)NUBE.t=setTimeout(nubePush,0)}}}
 function nubeInit(){NUBE.armed=true;if(NUBE.poll)return;nubeSet('con');nubePoll();NUBE.poll=setInterval(()=>{if(!document.hidden)nubePoll()},FB_POLL)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NUBE.poll)nubePoll()});
 window.addEventListener('offline',()=>nubeFail('sin red','El dispositivo no tiene conexión a internet'));
-window.addEventListener('online',()=>{nubeSet('con');if(NUBE.ready&&nubeDirtyAt())nubeQueue();else nubePoll()});
+window.addEventListener('online',()=>{nubeSet('con');nubePoll()});
 const FB_PH='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="120"><rect width="100%" height="100%" fill="#f2f2f2" stroke="#999" stroke-dasharray="6 4"/><text x="50%" y="46%" text-anchor="middle" font-family="Arial" font-size="15" fill="#555">Imagen guardada en el</text><text x="50%" y="64%" text-anchor="middle" font-family="Arial" font-size="15" fill="#555">dispositivo que la registró</text></svg>');
 document.addEventListener('error',ev=>{const t=ev.target;if(t&&t.tagName==='IMG'&&String(t.getAttribute('src')||'').endsWith(FB_MEDIA)){t.src=FB_PH;t.title='La foto o firma se guardó en el dispositivo que hizo la inspección (no se sube a la nube por tamaño).'}},true);
 function seedLocal(S){COLS.forEach(c=>{D[c]=Array.isArray(S.datos[c])?JSON.parse(JSON.stringify(S.datos[c])):[]});lsSave()}
