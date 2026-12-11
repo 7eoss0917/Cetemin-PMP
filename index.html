@@ -247,7 +247,7 @@ body.r-est [data-a="xl"],body.r-est [data-a="dlapp"],body.r-est [data-a="impjson
 <div class="gs" id="gs" hidden=""><div class="gsbox" role="dialog" aria-modal="true" aria-label="Buscador global"><div class="gsin"><input id="gsq" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar: Molycote, H15, 140 L, PM2…" aria-label="Texto a buscar"><kbd>Esc</kbd></div><div class="gsr" id="gsr" aria-live="polite"></div></div></div>
 <button id="iafab" data-a="iaopen" aria-label="Abrir copiloto de taller" title="Copiloto de taller">IA</button>
 <aside id="iapanel" hidden="" aria-label="Copiloto de taller"><div class="iahd"><h3>Copiloto de taller</h3><span class="iamode off" id="iamode">Sin conexión</span><button data-a="iacfg" title="Configurar clave de Google Gemini" aria-label="Configurar IA en línea">⚙️</button><button data-a="iaclose" title="Cerrar" aria-label="Cerrar copiloto">✕</button></div>
-<div class="iacfg" id="iacfg" hidden=""><label>Proveedor<select id="iaprov"><option value="gemini">Google · Gemini (recomendado)</option><option value="anthropic">Anthropic · Claude</option><option value="">Solo base local (sin IA en línea)</option></select></label><label>Clave API<input id="iakey" type="password" autocomplete="off" placeholder="Pegue aquí su clave de Google AI Studio"></label><label>Modelo<input id="iamodel" type="text" autocomplete="off"></label><p>La clave se guarda solo en este navegador (localStorage, <code>cet-gemini-key</code>). No está escrita en el programa, no va en «Exportar JSON», ni en la copia descargada, ni en la nube. Modelo por defecto: gemini-2.5-flash. Sin clave o sin internet, el copiloto responde con la base local del taller.</p><div class="row"><button class="btn p" data-a="iasave">Guardar</button><button class="btn" data-a="iadelkey">Borrar clave</button></div></div>
+<div class="iacfg" id="iacfg" hidden=""><label>Proveedor<select id="iaprov"><option value="gemini">Google · Gemini (recomendado)</option><option value="anthropic">Anthropic · Claude</option><option value="">Solo base local (sin IA en línea)</option></select></label><label>Clave API<input id="iakey" type="password" autocomplete="off" placeholder="Pegue aquí su clave de Google AI Studio"></label><label>Modelo<input id="iamodel" type="text" autocomplete="off"></label><p>La clave se guarda solo en este navegador (localStorage, <code>cet-gemini-key</code>). No está escrita en el programa, no va en «Exportar JSON», ni en la copia descargada, ni en la nube. Modelo por defecto: gemini-2.5-flash. Si no hay clave en este navegador, usa automáticamente la clave compartida del taller guardada en Firebase (<code>geminiKey</code>), sin copiarla aquí. Sin clave o sin internet, el copiloto responde con la base local del taller.</p><div class="row"><button class="btn p" data-a="iasave">Guardar</button><button class="btn" data-a="iadelkey">Borrar clave</button></div></div>
 <div class="iaeq" id="iaeq"></div><div class="iamsgs" id="iamsgs" aria-live="polite"></div>
 <div class="iaft"><textarea id="iaq" placeholder="Ej.: ¿qué aceite lleva el motor? ¿cómo cambio el filtro hidráulico?" aria-label="Consulta"></textarea><button class="btn p" data-a="iasend">Enviar</button></div></aside>
 <div id="toast" hidden=""></div>
@@ -308,6 +308,9 @@ async function del(col,id){D[col]=D[col].filter(x=>x.id!==id);render();if(mode==
 const FB_DB='https://programa-de-mantenimient-f9ece-default-rtdb.firebaseio.com/';
 const FB_URL=FB_DB.replace(/\/+$/,'')+'/.json';
 const FB_MEDIA='__media_local__',FB_POLL=5000;
+/* clave Gemini compartida: se lee de la raíz de Firebase (data.geminiKey) y vive solo en memoria; nunca entra en D, localStorage ni exportaciones */
+const FBK={k:''};
+function fbKeyRead(data){const k=data&&typeof data.geminiKey==='string'?data.geminiKey.trim():'';if(k!==FBK.k){FBK.k=k;try{if(typeof iaHead==='function')iaHead()}catch(e){}}}
 const NUBE={st:'con',ready:false,ap:false,t:null,busy:false,poll:null,armed:false,seen:'',last:'',err:'',code:''};
 const NUBE_TXT={ok:['● Conectado a la nube','#3fb950'],sync:['● Guardando en la nube…','#3fb950'],con:['● Conectando a la nube…','#b9bdc2'],off:['● Modo local','#f2b705']};
 function nubeMode(){const el=$('#mode');if(!el)return;let[t,c]=NUBE_TXT[NUBE.st]||NUBE_TXT.off;if(NUBE.st==='off')t='● Modo local ('+(NUBE.code||'sin red')+')';el.textContent=t;el.style.color=c;el.style.fontWeight='600';
@@ -341,6 +344,7 @@ async function nubePoll(){if(NUBE.busy||NUBE.t)return;NUBE.busy=true;let up=fals
  try{const r=await fetch(FB_URL,{cache:'no-store'});let data=null;try{data=await r.json()}catch(e){}
   if(!r.ok){nubeHttp(r,data);return}
   NUBE.last=new Date().toISOString();
+  fbKeyRead(data);
   if(!(data&&data.ceteminTmp)){up=true;return}
   /* cambios hechos sin conexión que todavía no se subieron: se suben en vez de sobrescribirlos */
   if(nubeDirtyAt()){up=true;return}
@@ -1425,8 +1429,8 @@ const IADEF={anthropic:'claude-opus-5-5',gemini:'gemini-2.5-flash'};
 /* si la cuenta ya no tiene acceso a gemini-2.5-flash (404), se prueba con estos, en orden */
 const IAFB=['gemini-flash-latest','gemini-3.6-flash'];
 const IA={h:[],busy:false};
-const iaCfg=()=>{const gk=localGet('gemini-key',''),sp=localGet('ia-prov',''),p=sp==='local'?'':(sp||(gk?'gemini':'')),m=localGet('ia-model','');
- return{prov:p,key:p==='gemini'?(gk||localGet('ia-key','')):p?localGet('ia-key',''):'',model:p==='gemini'&&(!m||m==='gemini-flash-latest')?IADEF.gemini:m}};
+const iaCfg=()=>{const gk=localGet('gemini-key',''),sp=localGet('ia-prov',''),fk=FBK.k,p=sp==='local'?'':(sp||((gk||fk)?'gemini':'')),m=localGet('ia-model',''),mk=p==='gemini'?(gk||localGet('ia-key','')):'';
+ return{prov:p,fb:p==='gemini'&&!mk&&!!fk,key:p==='gemini'?(mk||fk):p?localGet('ia-key',''):'',model:p==='gemini'&&(!m||m==='gemini-flash-latest')?IADEF.gemini:m}};
 const iaOnline=()=>{const c=iaCfg();return !!(c.prov&&c.key&&navigator.onLine!==false)};
 const iaEq=()=>F.eq?eqById(F.eq):(D.equipos.length===1?D.equipos[0]:null);
 /* equipo mencionado en la consulta (CF01 / 966H, JP01 / Raptor, JB02 / Boomer) */
@@ -1441,7 +1445,7 @@ function iaDraw(){const el=$('#iamsgs');if(!el)return;
  el.scrollTop=el.scrollHeight}
 function iaOpen(){$('#iapanel').hidden=false;iaHead();iaDraw();$('#iaq').focus()}
 function iaClose(){$('#iapanel').hidden=true;$('#iafab').focus()}
-function iaCfgShow(){const p=$('#iacfg'),c=iaCfg();p.hidden=!p.hidden;if(p.hidden)return;$('#iaprov').value=c.prov||(localGet('ia-prov','')==='local'?'':'gemini');$('#iakey').value=c.key;const pv=$('#iaprov').value;$('#iamodel').value=c.model||IADEF[pv]||'';$('#iamodel').placeholder=IADEF[pv]||'—'}
+function iaCfgShow(){const p=$('#iacfg'),c=iaCfg();p.hidden=!p.hidden;if(p.hidden)return;$('#iaprov').value=c.prov||(localGet('ia-prov','')==='local'?'':'gemini');$('#iakey').value=c.fb?'':c.key;$('#iakey').placeholder=c.fb?'Usando la clave compartida del taller (Firebase). Pegue otra solo si quiere reemplazarla aquí.':'Pegue aquí su clave de Google AI Studio';const pv=$('#iaprov').value;$('#iamodel').value=c.model||IADEF[pv]||'';$('#iamodel').placeholder=IADEF[pv]||'—'}
 /* contexto del equipo en uso que se envía a la IA en línea */
 function iaCtx(e){const s=pmState(e),T=D.tareas.filter(t=>t.equipo===e.id),Rp=D.repuestos.filter(r=>r.equipo===e.id);
  const L=[`EQUIPO: ${e.codigo} · ${e.marca||''} ${e.modelo||''} · ${e.tipo||''}`,`Estado: ${e.estado||'—'}${bloq(e)?' · BLOQUEADO / NO OPERAR: '+bloqMotivo(e):''}`,`Horómetro: ${e.horometro||0} h · uso semanal ${e.usoSemanal||'—'} h`,`PM: ${s.venc?s.tipo+' VENCIDO desde '+s.t+' h':'próximo '+s.tipo+' a '+s.t+' h (faltan '+s.rest+' h)'} · escalera cada ${PMSTEP} h ±${PMTOL} h`,
@@ -1575,7 +1579,7 @@ document.addEventListener('click',ev=>{const g=$('#gs');if(ev.target===g){gsClos
  else if(a==='iaopen'){if($('#iapanel').hidden)iaOpen();else iaClose()}
  else if(a==='iaclose')iaClose();
  else if(a==='iacfg')iaCfgShow();
- else if(a==='iasave'){const p=$('#iaprov').value,k=$('#iakey').value.trim(),m=$('#iamodel').value.trim();localSet('ia-prov',p||'local');if(p==='gemini'){localSet('gemini-key',k);localSet('ia-key','')}else if(p)localSet('ia-key',k);localSet('ia-model',m&&m!==IADEF[p]?m:'');IA.gm='';$('#iacfg').hidden=true;iaHead();toast(p&&k?'IA en línea configurada: '+(p==='gemini'?'Gemini':'Claude')+'. La clave queda solo en este navegador.':'Copiloto en modo base local (sin IA en línea).')}
+ else if(a==='iasave'){const c0=iaCfg(),p=$('#iaprov').value,k=$('#iakey').value.trim(),m=$('#iamodel').value.trim();localSet('ia-prov',p||'local');if(p==='gemini'){if(k||!FBK.k||!c0.fb){localSet('gemini-key',k);localSet('ia-key','')}}else if(p)localSet('ia-key',k);localSet('ia-model',m&&m!==IADEF[p]?m:'');IA.gm='';$('#iacfg').hidden=true;iaHead();toast(p==='gemini'&&!k&&FBK.k?'IA en línea con Gemini usando la clave compartida del taller (Firebase).':p&&k?'IA en línea configurada: '+(p==='gemini'?'Gemini':'Claude')+'. La clave queda solo en este navegador.':'Copiloto en modo base local (sin IA en línea).')}
  else if(a==='iadelkey'){localSet('ia-key','');localSet('gemini-key','');IA.gm='';$('#iakey').value='';iaHead();toast('Clave API borrada de este navegador.')}
  else if(a==='iasend')iaSend();
  else if(a==='iaeqset'){F.eq=b.dataset.id;render();iaHead()}
