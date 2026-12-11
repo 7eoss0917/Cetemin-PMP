@@ -237,17 +237,17 @@ body.r-est [data-a="xl"],body.r-est [data-a="dlapp"],body.r-est [data-a="impjson
 .plg{display:grid;gap:12px}.plc h3{margin:4px 0 2px;font-family:var(--fc);font-size:20px}.plh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.pla{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start}.plcod{font-size:14px}.plcod b{color:var(--amb)}.plgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:10px;align-items:start}.plgr{border:1px solid var(--line);border-radius:6px;padding:6px 10px}.plgr summary{cursor:pointer;font-weight:600}.plgr ul{margin:6px 0 2px;padding-left:18px;font-size:14px}.plhj{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.plt{font-size:13px;border:1px dashed var(--line);border-radius:6px;padding:2px 8px}.plv{margin-top:10px;border:2px solid var(--y);border-radius:8px;overflow:hidden}.plv iframe{width:100%;height:78vh;border:0;display:block;background:#fff}
 </style><script id="app-pre">new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body><div id="root">
 <aside id="side"><div class="brand"><b>CETEMIN</b><span>Mantenimiento · Taller de Maquinaria Pesada</span><small>Programa CET-TMP-PMP-001</small></div>
-<button class="gsbtn" data-a="gsopen" aria-label="Buscar en toda la base (Ctrl+K)"><span>⌕ Buscar en la base…</span><kbd>Ctrl K</kbd></button>
+<button class="gsbtn" data-a="gsopen" aria-label="Buscar en todo el programa (Ctrl+K)"><span>⌕ Buscar en todo…</span><kbd>Ctrl K</kbd></button>
 <div class="eqpick" id="eqpick" aria-label="Equipo en uso"></div>
 <nav id="nav" aria-label="Secciones"></nav>
 <div class="sidefoot"><label class="rolsel">Estoy aquí como<select id="rolsel"><option value="est">Estudiante</option><option value="tec">Técnico</option><option value="enc">Encargado</option></select></label><button class="btn p" data-a="dlapp">Descargar App (.HTML)</button><div class="row"><button class="btn s" data-a="expjson">Exportar JSON</button><button class="btn s" data-a="impjson">Importar JSON</button></div><input type="file" id="impfile" accept=".json,application/json" hidden=""><span class="mode" id="mode" role="status" aria-live="polite">● Conectando a la nube…</span></div></aside>
 <div class="wrap"><main id="app"></main></div>
 <div class="modal" id="modal" hidden=""><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="pv" id="pv" hidden=""><div class="pvbar"><p>Vista de reporte imprimible. «Imprimir» abre el diálogo del navegador (puede elegir «Guardar como PDF»); «Descargar HTML» guarda el documento.</p><div class="filters"><button class="btn" id="pvclose" data-a="pvclose">Cerrar</button><button class="btn" data-a="pvdl">Descargar HTML</button><button class="btn p" data-a="pvprint">Imprimir</button></div></div><div id="pvdoc"></div></div>
-<div class="gs" id="gs" hidden=""><div class="gsbox" role="dialog" aria-modal="true" aria-label="Buscador global"><div class="gsin"><input id="gsq" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar: Molycote, H15, 140 L, PM2…" aria-label="Texto a buscar"><kbd>Esc</kbd></div><div class="gsr" id="gsr" aria-live="polite"></div></div></div>
+<div class="gs" id="gs" hidden=""><div class="gsbox" role="dialog" aria-modal="true" aria-label="Buscador global"><div class="gsin"><input id="gsq" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar en todo el programa: 291-5, OT, almacén, RENR8828, PM2…" aria-label="Texto a buscar"><kbd>Esc</kbd></div><div class="gsr" id="gsr" aria-live="polite"></div></div></div>
 <button id="iafab" data-a="iaopen" aria-label="Abrir copiloto de taller" title="Copiloto de taller">IA</button>
 <aside id="iapanel" hidden="" aria-label="Copiloto de taller"><div class="iahd"><h3>Copiloto de taller</h3><span class="iamode off" id="iamode">Sin conexión</span><button data-a="iacfg" title="Configurar clave de Google Gemini" aria-label="Configurar IA en línea">⚙️</button><button data-a="iaclose" title="Cerrar" aria-label="Cerrar copiloto">✕</button></div>
-<div class="iacfg" id="iacfg" hidden=""><label>Proveedor<select id="iaprov"><option value="gemini">Google · Gemini (recomendado)</option><option value="anthropic">Anthropic · Claude</option><option value="">Solo base local (sin IA en línea)</option></select></label><label>Clave API<input id="iakey" type="password" autocomplete="off" placeholder="Pegue aquí su clave de Google AI Studio"></label><label>Modelo<input id="iamodel" type="text" autocomplete="off"></label><p>La clave se guarda solo en este navegador (localStorage, <code>cet-gemini-key</code>). No está escrita en el programa, no va en «Exportar JSON», ni en la copia descargada, ni en la nube. Modelo por defecto: gemini-2.5-flash. Si no hay clave en este navegador, usa automáticamente la clave compartida del taller guardada en Firebase (<code>geminiKey</code>), sin copiarla aquí. Sin clave o sin internet, el copiloto responde con la base local del taller.</p><div class="row"><button class="btn p" data-a="iasave">Guardar</button><button class="btn" data-a="iadelkey">Borrar clave</button></div></div>
+<div class="iacfg" id="iacfg" hidden=""><label>Proveedor<select id="iaprov"><option value="gemini">Google · Gemini (recomendado)</option><option value="anthropic">Anthropic · Claude</option><option value="">Solo base local (sin IA en línea)</option></select></label><label>Clave API<input id="iakey" type="password" autocomplete="off" placeholder="Pegue aquí su clave de Google AI Studio"></label><label>Modelo<input id="iamodel" type="text" autocomplete="off"></label><p>La clave se guarda solo en este navegador (localStorage, <code>cet-gemini-key</code>). No está escrita en el programa, no va en «Exportar JSON», ni en la copia descargada, ni en la nube. Modelo por defecto: gemini-flash-latest (respuesta rápida; si tarda más de 6 s o Google limita la cuota, responde el modo local). Si no hay clave en este navegador, usa automáticamente la clave compartida del taller guardada en Firebase (<code>geminiKey</code>), sin copiarla aquí. Sin clave o sin internet, el copiloto responde con la base local del taller.</p><div class="row"><button class="btn p" data-a="iasave">Guardar</button><button class="btn" data-a="iadelkey">Borrar clave</button></div></div>
 <div class="iaeq" id="iaeq"></div><div class="iamsgs" id="iamsgs" aria-live="polite"></div>
 <div class="iaft"><textarea id="iaq" placeholder="Ej.: ¿qué aceite lleva el motor? ¿cómo cambio el filtro hidráulico?" aria-label="Consulta"></textarea><button class="btn p" data-a="iasend">Enviar</button></div></aside>
 <div id="toast" hidden=""></div>
@@ -1379,7 +1379,10 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='r7eq'){F.pl
   if(R7U[p.doc])try{URL.revokeObjectURL(R7U[p.doc].u)}catch(e){}R7U[p.doc]={u:URL.createObjectURL(f),n:f.name};F.plOpen=p.id;F.plPg=0;F.plUrl='';render()}});
 /* ===== Ronda 4: buscador global (Ctrl+K), 100 % local ===== */
 const nrm=t=>String(t??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const GSCAT=[['equipos','Equipos'],['tareas','Tareas del plan'],['repuestos','Repuestos'],['checklist','Check-list'],['fluidos','Fluidos'],['loto','LOTO · bloqueo'],['tecnica','Inspección técnica'],['planos','Planos y documentos']];
+const GSCAT=[['pantallas','Secciones y accesos'],['equipos','Equipos'],['registros','Check-list registrados'],['ots','Órdenes de trabajo'],['backlog','Backlog'],['tareas','Tareas del plan'],['repuestos','Repuestos'],['planos','Planos y documentos'],['checklist','Check-list (ítems del formato)'],['fluidos','Fluidos'],['loto','LOTO · bloqueo'],['tecnica','Inspección técnica (parámetros)'],['inspecciones','Inspecciones técnicas registradas'],['horas','Horómetros registrados']];
+/* buscador global: secciones del programa con sinónimos (se muestran solo las que el rol puede abrir) */
+const GSPAN=[['hoy','Hoy · tablero del día','inicio tablero dashboard flota resumen pendientes'],['inventario','Ficha de inventario (Formato 1)','equipos ficha tecnica datos maquina serie motor chasis fluidos loto'],['criticidad','Escala y cálculo de criticidad (Formatos 2 y 3)','criticidad clase a b c matriz riesgo'],['prioridad','Matriz de prioridad de sistemas (Formato 4)','prioridad sistemas matriz'],['plan','Programa PMP (Formato 5)','pmp programa mantenimiento preventivo pm1 pm2 pm3 pm4 escalera horas tareas plan'],['preuso','Inspección y check-list (Formato 6)','checklist check list pre uso preoperacional inspeccion diaria rb281 bueno malo'],['tecnica','Inspección técnica (Formato 6)','inspeccion tecnica mecanico instructor parametros rangos'],['ot','Órdenes de trabajo (Formato 7)','ot orden trabajo correctivo preventivo emergencia cierre apertura'],['backlog','Backlog de trabajos pendientes','backlog pendientes hallazgos trabajos'],['horometro','Control de horómetros','horometro horas registro lectura turno'],['historial','Historial del equipo (Formato 8)','historial fallas intervenciones registro'],['panel','Dashboard de flota','dashboard panel flota disponibilidad'],['repuestos','Almacén y costos','almacen stock repuestos inventario costos minimo kardex'],['kpis','KPIs y simulación','kpi indicadores disponibilidad mtbf mttr cumplimiento costos excel exportar simulacion'],['seguridad','IPERC & Ishikawa 6M','seguridad iperc ishikawa riesgos peligros 6m'],['planos','Planos y documentación','planos manual diagrama esquema pdf hidraulico electrico partes mom']];
+const gsHashView=h=>h==='backlog'||h==='horometro'?'ot':h==='tecnica'?'preuso':h;
 function gsIndex(){const I=[];
  for(const e of D.equipos){const c=shortCod(e),en=(e.codigo||'')+' · '+(e.marca||'')+' '+(e.modelo||'');
   I.push({cat:'equipos',eq:e.id,t:(e.codigo||'')+' · '+(e.marca||'')+' '+(e.modelo||''),d:[e.tipo,e.descripcion,e.estado,'Horómetro '+(e.horometro||0)+' h'].filter(Boolean).join(' · '),h:[e.codigo,c,e.nInterno,e.tipo,e.marca,e.modelo,e.descripcion,e.serieMotor,e.serieChasis,e.observaciones,e.estado].join(' '),o:e});
@@ -1391,6 +1394,16 @@ function gsIndex(){const I=[];
  for(const t of D.tareas){const e=eqById(t.equipo);I.push({cat:'tareas',eq:t.equipo,t:(t.codigo||'')+' · '+(t.actividad||''),d:[t.frecuencia,SIS[t.sistema]||t.sistema,t.subsistema,e?shortCod(e):''].filter(Boolean).join(' · '),h:[t.codigo,t.frecuencia,t.sistema,SIS[t.sistema],t.subsistema,t.actividad,t.parametro,t.insumo,t.responsable].join(' '),o:t})}
  for(const r of D.repuestos){const e=eqById(r.equipo);I.push({cat:'repuestos',eq:r.equipo,t:(r.codigo||'')+' · '+(r.descripcion||''),d:[r.parte,'stock '+(r.stock??'—')+' '+(r.unidad||''),e?shortCod(e):''].filter(Boolean).join(' · '),h:[r.codigo,r.descripcion,r.parte,['pm1','pm2','pm3','pm4'].filter(k=>num(r[k])>0).map(k=>k.toUpperCase()).join(' ')].join(' '),o:r})}
  for(const p of PLANOS){const e=eqById(p.eq);I.push({cat:'planos',eq:p.eq,t:p.cod+' · '+p.tit,d:p.sis+(e?' · '+shortCod(e):''),h:[p.cod,p.tit,p.sis,p.file,...p.g.flatMap(g=>[g[0],...g[1]]),...(p.hojas||[]).map(h=>h[1])].join(' '),o:{Equipo:e?e.codigo:p.eq,'Código oficial':p.cod,Sistema:p.sis,Documento:p.file,Componentes:p.g.map(g=>g[0]+': '+g[1].length).join(' · ')}})}
+ const ec=id=>{const e=eqById(id);return e?shortCod(e):''},en=id=>{const e=eqById(id);return e?(e.codigo||'')+' · '+(e.marca||'')+' '+(e.modelo||''):''};
+ for(const [h,t,k] of GSPAN)if(okView(gsHashView(h))&&!(h==='tecnica'&&rol()==='est'))I.push({cat:'pantallas',go:h,t,d:'Ir a la sección',h:k,o:{}});
+ I.push({cat:'pantallas',act:'ia',t:'Copiloto de taller (IA)',d:'Preguntar al asistente',h:'ia copiloto asistente gemini preguntar consulta chat ayuda',o:{}});
+ for(const p of D.preuso){const R=p.resultados||[],nm=R.filter(x=>x.r==='NC').length,nb=R.filter(x=>x.r==='C').length,c=ec(p.equipo);
+  I.push({cat:'registros',eq:p.equipo,pv:p.id,t:'Check-list '+(p.fecha||'')+' · '+c,d:[(p.horometro!==''&&p.horometro!=null?p.horometro+' h':''),nb+' B / '+nm+' M',p.apto===false?'NO APTO':'Apto',p.operador].filter(Boolean).join(' · '),h:[p.fecha,p.turno,p.operador,p.instructor,p.obsGen,p.notas,p.activo,p.tipoMaq,'checklist registro'].join(' '),o:{Equipo:en(p.equipo),Fecha:p.fecha,'Horómetro':p.horometro,Turno:p.turno,Operador:p.operador,Resultado:(p.apto===false?'NO APTO':'Apto')+' · '+nb+' B / '+nm+' M','Observación general':p.obsGen||''}});
+  R.forEach(x=>{if(x.r!=='NC'&&!x.obs)return;I.push({cat:'registros',eq:p.equipo,pv:p.id,t:x.t+(x.r==='NC'?' · M':x.r==='C'?' · B':''),d:'Check-list '+(p.fecha||'')+' · '+c+(x.s?' · '+x.s:''),h:[x.s,x.obs,x.r==='NC'?'malo falla hallazgo':''].join(' '),o:{Equipo:en(p.equipo),Fecha:p.fecha,Grupo:x.s,'Ítem':x.t,'Condición':x.r==='NC'?'M (Malo)':x.r==='C'?'B (Bueno)':'N/A','Punto crítico':x.pc?'Sí':'No','Observación':x.obs||''}})})}
+ for(const o of D.ots){const c=ec(o.equipo);I.push({cat:'ots',eq:o.equipo,ot:o.id,t:(o.numero||'OT')+' · '+(o.tipo||'')+' · '+c,d:[o.estado,o.prioridad,o.fechaEmision,o.origen].filter(Boolean).join(' · '),h:[o.numero,o.tipo,o.estado,o.origen,o.sistema,o.componente,o.causa,o.codFalla,o.descFalla,o.trabajo,o.obsCierre,o.solicitante,(o.personal||[]).map(x=>x.nombre).join(' '),'orden trabajo'].join(' '),o:{'N.º OT':o.numero,Equipo:en(o.equipo),Tipo:o.tipo,Prioridad:o.prioridad,Estado:o.estado,Origen:o.origen,'Emisión':o.fechaEmision,'Cierre':o.fechaCierre||'','Horómetro':o.horometro,'Descripción':String(o.descFalla||o.trabajo||'').slice(0,600),'Observación de cierre':o.obsCierre||''}})}
+ for(const b of D.backlog){const c=ec(b.equipo);I.push({cat:'backlog',eq:b.equipo,t:String(b.descripcion||'').slice(0,140),d:[b.prioridad,b.estado||'Pendiente',b.fecha,c,b.ot?'OT '+b.ot:''].filter(Boolean).join(' · '),h:[b.descripcion,b.sistema,b.fuente,b.prioridad,b.estado,b.ot,'backlog pendiente'].join(' '),o:{Equipo:en(b.equipo),Fecha:b.fecha,Prioridad:b.prioridad,Estado:b.estado||'Pendiente',Fuente:b.fuente,'Descripción':b.descripcion,OT:b.ot||''}})}
+ for(const t of D.tecnica){const c=ec(t.equipo),it=t.items||[],f=it.filter(x=>x.estado==='r'||x.estado==='a');I.push({cat:'inspecciones',eq:t.equipo,t:'Inspección técnica '+(t.fecha||'')+' · '+c,d:[t.horometro!=null&&t.horometro!==''?t.horometro+' h':'',t.evaluador,f.length+' observado(s)'].filter(Boolean).join(' · '),h:[t.fecha,t.evaluador,t.obsGen,t.notas,...it.map(x=>(x.t||'')+' '+(x.obs||'')+' '+(x.v??''))].join(' '),o:{Equipo:en(t.equipo),Fecha:t.fecha,'Horómetro':t.horometro,Evaluador:t.evaluador,'Ítems observados':f.map(x=>x.t+(x.obs?' ('+x.obs+')':'')).join('; ')||'Ninguno'}})}
+ for(const x of D.horas){const c=ec(x.equipo);I.push({cat:'horas',eq:x.equipo,t:'Horómetro '+(x.fecha||'')+' · '+c,d:[(x.hi??'')+' → '+(x.hf??'')+' h',x.operador,x.practica].filter(Boolean).join(' · '),h:[x.fecha,x.operador,x.instructor,x.practica,x.hi,x.hf,'horometro horas'].join(' '),o:{Equipo:en(x.equipo),Fecha:x.fecha,Inicial:x.hi,Final:x.hf,Operador:x.operador||'','Práctica / curso':x.practica||''}})}
  for(const x of I){x.n=nrm(x.t+' '+x.d+' '+x.h);x.z=x.n.replace(/\s+/g,'')}return I}
 let GSI=null,GSR=[];
 function gsFind(q){const nq=nrm(q).trim();if(!nq)return[];const terms=nq.split(/\s+/),qz=nq.replace(/\s+/g,'');GSI=gsIndex();const out=[];
@@ -1402,16 +1415,16 @@ function gsHi(t,q){const T=String(t||''),nt=nrm(T),terms=nrm(q).trim().split(/\s
  let o='',on=0;for(let k=0;k<T.length;k++){if(m[k]&&!on){o+='<mark>';on=1}if(!m[k]&&on){o+='</mark>';on=0}o+=esc(T[k])}return o+(on?'</mark>':'')}
 function gsSnip(x,q){const terms=nrm(q).trim().split(/\s+/);if(terms.every(w=>nrm(x.t+' '+x.d).includes(w))||!(x.cat==='tareas'||x.cat==='repuestos'))return '';
  for(const k of Object.keys(GSLBL)){const v=String(x.o[k]??''),n=nrm(v);if(!terms.some(w=>n.includes(w)))continue;const i=Math.max(0,n.indexOf(terms.find(w=>n.includes(w)))-50),cut=(i?'…':'')+v.slice(i,i+140)+(v.length>i+140?'…':'');return '<small>'+esc(GSLBL[k])+': '+gsHi(cut,q)+'</small>'}return ''}
-function gsRun(){const q=$('#gsq').value,el=$('#gsr');if(!nrm(q).trim()){GSR=[];el.innerHTML='<p class="gsempty">Escriba un código, insumo, valor o nivel de PM. Busca en equipos, tareas, repuestos, check-list, fluidos, LOTO e inspección técnica de toda la base, sin internet.</p>';return}
+function gsRun(){const q=$('#gsq').value,el=$('#gsr');if(!nrm(q).trim()){GSR=[];el.innerHTML='<p class="gsempty">Busque cualquier cosa del programa: una sección (Almacén, KPIs, planos), un equipo, un código de falla (291-5), una OT, un hallazgo del check-list, un repuesto, un plano o un nivel de PM. Funciona sin internet. Atajos: Ctrl+K o la tecla /.</p>';return}
  GSR=gsFind(q);if(!GSR.length){el.innerHTML='<p class="gsempty">Sin resultados para «'+esc(q)+'».</p>';return}
  let h='';for(const [k,l] of GSCAT){const g=GSR.map((x,i)=>[x,i]).filter(a=>a[0].cat===k);if(!g.length)continue;const sh=g.slice(0,8);
   h+=`<div class="gsh">${l}<span>${g.length>8?'8 de '+g.length:g.length}</span></div>`+sh.map(([x,i])=>`<button class="gsit" data-a="gsgo" data-i="${i}"><b>${gsHi(x.t,q)}</b><small>${gsHi(x.d,q)}</small>${gsSnip(x,q)}</button>`).join('')}
  el.innerHTML=h}
 function gsOpen(){const g=$('#gs');g.hidden=false;const i=$('#gsq');i.focus();i.select();gsRun()}
 function gsClose(){$('#gs').hidden=true}
-const GSVIEW={equipos:['inventario','Ficha de inventario'],fluidos:['inventario','Ficha de inventario'],loto:['inventario','Ficha de inventario'],tareas:['plan','Programa PMP · matriz de tareas'],repuestos:['repuestos','Almacén y costos'],checklist:['preuso','Check-list pre-operacional'],tecnica:['tecnica','Inspección técnica'],planos:['planos','Planos y documentación']};
+const GSVIEW={registros:['preuso','Check-list pre-operacional'],inspecciones:['tecnica','Inspección técnica'],ots:['ot','Órdenes de trabajo'],backlog:['backlog','Backlog'],horas:['horometro','Horómetros'],equipos:['inventario','Ficha de inventario'],fluidos:['inventario','Ficha de inventario'],loto:['inventario','Ficha de inventario'],tareas:['plan','Programa PMP · matriz de tareas'],repuestos:['repuestos','Almacén y costos'],checklist:['preuso','Check-list pre-operacional'],tecnica:['tecnica','Inspección técnica'],planos:['planos','Planos y documentación']};
 const GSLBL={codigo:'Código',equipo:'Equipo',frecuencia:'Frecuencia',sistema:'Sistema',subsistema:'Subsistema',actividad:'Actividad',parametro:'Parámetro / valor OEM',insumo:'Insumo',hh:'HH',responsable:'Responsable',descripcion:'Descripción',parte:'N.º de parte',unidad:'Unidad',critico:'Crítico',costo:'Costo (S/)',stock:'Stock',ss:'Stock de seguridad',lt:'Tiempo de entrega (días)',lote:'Lote',pm1:'Cant. en PM1',pm2:'Cant. en PM2',pm3:'Cant. en PM3',pm4:'Cant. en PM4'};
-function gsCanGo(x){const v=GSVIEW[x.cat];if(!v)return false;if(v[0]==='tecnica')return rol()!=='est';return okView(v[0])}
+function gsCanGo(x){if(x.act)return true;const v=x.go?[x.go]:GSVIEW[x.cat];if(!v)return false;if(v[0]==='tecnica')return rol()!=='est';return okView(gsHashView(v[0]))}
 function lotoBox(e,tit){const l=lotoList(e);if(!l.length)return `<div class="lotobox"><h4>${esc(tit||'LOTO primero')}</h4><p>Este equipo no tiene pasos LOTO cargados: aplique el procedimiento general de bloqueo del taller antes de intervenir.</p></div>`;
  return `<div class="lotobox"><h4>${esc(tit||'LOTO primero')} · ${esc(e.codigo||'')}</h4><ol>${l.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol></div>`}
 function gsDetail(x){const e=eqById(x.eq);let rows;
@@ -1420,22 +1433,23 @@ function gsDetail(x){const e=eqById(x.eq);let rows;
  else rows=Object.entries(x.o);
  const cat=(GSCAT.find(c=>c[0]===x.cat)||[,''])[1],v=GSVIEW[x.cat],need=x.cat==='tareas'&&e;
  return `<div class="bar"><h2>${esc(cat)}</h2></div><p class="muted">${esc(x.t)}</p>${need?lotoBox(e,'Antes de intervenir: LOTO'):''}<table class="gsdet"><tbody>${rows.map(([k,vv])=>`<tr><th>${esc(k)}</th><td>${esc(vv??'')}</td></tr>`).join('')}</tbody></table>
- <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${gsCanGo(x)?`<button class="btn p" data-a="gsnav" data-i="${GSR.indexOf(x)}">Abrir en ${esc(v[1])}</button>`:''}<button class="btn" data-a="gsback">Volver a la búsqueda</button><button class="btn" data-a="close">Cerrar</button></div>`}
-function gsNav(x){const v=GSVIEW[x.cat][0];closeModal();gsClose();if(x.eq&&eqById(x.eq))F.eq=x.eq;if(v==='plan'){F.planTab='matriz';F.planEq=x.eq||F.planEq;if(x.o&&x.o.frecuencia)F.planFr=x.o.frecuencia}if(v==='preuso')F.pu='pre';
+ <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${x.pv?`<button class="btn" data-a="gspv" data-id="${esc(x.pv)}">Ver registro completo</button>`:''}${x.ot&&!DENY[rol()]?.test('editot')?`<button class="btn p" data-a="gsot" data-id="${esc(x.ot)}">Abrir la OT</button>`:''}${gsCanGo(x)?`<button class="btn p" data-a="gsnav" data-i="${GSR.indexOf(x)}">Abrir en ${esc(v[1])}</button>`:''}<button class="btn" data-a="gsback">Volver a la búsqueda</button><button class="btn" data-a="close">Cerrar</button></div>`}
+function gsNav(x){if(x.act==='ia'){closeModal();gsClose();iaOpen();return}const v=x.go||GSVIEW[x.cat][0];closeModal();gsClose();if(v==='backlog'||v==='horometro'||v==='ot')F.otTab=v==='backlog'?'backlog':v==='horometro'?'horas':'ot';if(x.eq&&eqById(x.eq))F.eq=x.eq;if(v==='plan'){F.planTab='matriz';F.planEq=x.eq||F.planEq;if(x.o&&x.o.frecuencia)F.planFr=x.o.frecuencia}if(v==='preuso')F.pu='pre';
  const h='#'+v;if(location.hash===h)route();else location.hash=h}
 
 /* ===== Ronda 4: copiloto de taller (en línea opcional, respaldo local) ===== */
-const IADEF={anthropic:'claude-opus-5-5',gemini:'gemini-2.5-flash'};
+const IADEF={anthropic:'claude-opus-5-5',gemini:'gemini-flash-latest'};
 /* si la cuenta ya no tiene acceso a gemini-2.5-flash (404), se prueba con estos, en orden */
-const IAFB=['gemini-flash-latest','gemini-3.6-flash'];
+const IAFB=['gemini-3.6-flash','gemini-2.5-flash'];
+const IA_TMO=6000;/* Gemini: si no responde en 6 s, contesta el modo local */
 const IA={h:[],busy:false};
 const iaCfg=()=>{const gk=localGet('gemini-key',''),sp=localGet('ia-prov',''),fk=FBK.k,p=sp==='local'?'':(sp||((gk||fk)?'gemini':'')),m=localGet('ia-model',''),mk=p==='gemini'?(gk||localGet('ia-key','')):'';
- return{prov:p,fb:p==='gemini'&&!mk&&!!fk,key:p==='gemini'?(mk||fk):p?localGet('ia-key',''):'',model:p==='gemini'&&(!m||m==='gemini-flash-latest')?IADEF.gemini:m}};
+ return{prov:p,fb:p==='gemini'&&!mk&&!!fk,key:p==='gemini'?(mk||fk):p?localGet('ia-key',''):'',model:p==='gemini'&&(!m||m==='gemini-2.5-flash'||m==='gemini-flash-latest')?IADEF.gemini:m}};
 const iaOnline=()=>{const c=iaCfg();return !!(c.prov&&c.key&&navigator.onLine!==false)};
 const iaEq=()=>F.eq?eqById(F.eq):(D.equipos.length===1?D.equipos[0]:null);
 /* equipo mencionado en la consulta (CF01 / 966H, JP01 / Raptor, JB02 / Boomer) */
 function iaDetect(q){const n=nrm(q),k=[['cf01',/cf01|966|cargador|cat\b|caterpillar|ryf/],['jp01',/jp01|raptor|resemin|jmc|hc ?95|montabert/],['jb02',/jb02|boomer|atlas|b281|rb ?281/]];for(const [id,re] of k)if(re.test(n)&&eqById(id))return eqById(id);return null}
-function iaHead(){const c=iaCfg(),m=$('#iamode');if(m){const on=iaOnline();m.className='iamode '+(on?'on':'off');m.textContent=on?'En línea · '+(c.prov==='gemini'?'Gemini '+(IA.gm||c.model).replace(/^gemini-/,''):'Claude'):(c.prov&&c.key?'Sin internet · base local':'Base local')}
+function iaHead(){const c=iaCfg(),m=$('#iamode');if(m){const on=iaOnline();m.className='iamode '+(on?'on':'off');m.textContent=on?'En línea · '+(c.prov==='gemini'?'Gemini '+(IA.gm||c.model).replace(/^gemini-/,''):'Claude'):'Modo local · datos del taller'}
  const e=iaEq(),q=$('#iaeq');if(!q)return;
  if(!e){q.innerHTML='Elija el equipo sobre el que pregunta:<div class="iaeqs">'+D.equipos.map(x=>`<button data-a="iaeqset" data-id="${esc(x.id)}">${esc(shortCod(x))}</button>`).join('')+'</div>';return}
  const s=pmState(e);q.innerHTML=`Equipo: <b>${esc(e.codigo)}</b> · ${esc((e.marca||'')+' '+(e.modelo||''))} · ${esc(e.horometro||0)} h · ${s.venc?esc(s.tipo)+' vencido':'próximo '+esc(s.tipo)+' a '+esc(s.t)+' h'}${bloq(e)?' · <span class="no">NO OPERAR</span>':''} <div class="iaeqs">${D.equipos.length>1?D.equipos.map(x=>`<button data-a="iaeqset" data-id="${esc(x.id)}" aria-pressed="${x.id===e.id}" style="${x.id===e.id?'border-color:var(--y);color:var(--y)':''}">${esc(shortCod(x))}</button>`).join(''):''}</div>`}
@@ -1457,15 +1471,16 @@ function iaCtx(e){const s=pmState(e),T=D.tareas.filter(t=>t.equipo===e.id),Rp=D.
  '','REPUESTOS (código | descripción | n.º de parte | stock):',...Rp.map(r=>`- ${r.codigo} | ${r.descripcion} | ${r.parte||''} | ${r.stock??''} ${r.unidad||''}`)];
  return L.join('\n')}
 /* resumen dinámico de toda la aplicación (D) que se envía a la IA en línea en systemInstruction */
-function iaFleet(){const L=[],T=x=>String(x??'').replace(/\s+/g,' ').trim(),fd=x=>x?String(x).slice(0,10):'—';
+function iaFleet(fe){const L=[],T=x=>String(x??'').replace(/\s+/g,' ').trim(),fd=x=>x?String(x).slice(0,10):'—';
  L.push('FECHA DE HOY: '+today()+' · Taller de Maquinaria Pesada CETEMIN · '+D.equipos.length+' equipos');
- for(const e of D.equipos){let st={},v=NaN,dm='';try{st=pmState(e)}catch(x){}try{v=ic(e)}catch(x){}try{const k=kpis('3m',e.id);if(isFinite(k.dm))dm=Math.round(k.dm)+' % (últimos 3 meses)'}catch(x){}const lp=lastPM(e);
+ for(const e of D.equipos){const brief=fe&&e.id!==fe.id;let st={},v=NaN,dm='';try{st=pmState(e)}catch(x){}try{v=ic(e)}catch(x){}try{const k=kpis('3m',e.id);if(isFinite(k.dm))dm=Math.round(k.dm)+' % (últimos 3 meses)'}catch(x){}const lp=lastPM(e);
   L.push('','=== EQUIPO '+e.codigo+' · '+T(e.marca)+' '+T(e.modelo)+' · '+T(e.tipo)+' ===',
    'Serie chasis: '+T(e.serieChasis)+' · Serie motor: '+T(e.serieMotor)+(e.anio?' · Año: '+e.anio:''),
    'Estado: '+T(e.estado||'Operativo')+(bloq(e)?' · BLOQUEADO / NO OPERAR: '+T(bloqMotivo(e)).replace(/<[^>]+>/g,''):''),
    'Horómetro: '+(e.horometro||0)+' h'+(isSet(e.horPerc)&&e.horPerc!==''?' · Horas de percusión: '+e.horPerc+' h':'')+' · Uso semanal: '+T(e.usoSemanal)+' h',
    'Criticidad: '+(isFinite(v)?v+'/20 · clase '+clase(v):'incompleta')+(dm?' · Disponibilidad: '+dm:''),
-   'PM: '+(st.venc?st.tipo+' VENCIDO en el peldaño de '+st.t+' h':'próximo '+st.tipo+' a '+st.t+' h (faltan '+st.rest+' h)')+' · escalera cada '+PMSTEP+' h ±'+PMTOL+' h'+(lp?' · último PM: '+lp.tipo+' a '+lp.h+' h ('+fd(lp.fecha)+')':' · sin PM registrado'),
+   ...(brief?['PM: '+(st.venc?st.tipo+' VENCIDO en el peldaño de '+st.t+' h':'próximo '+st.tipo+' a '+st.t+' h'),'(Resumen: la consulta es sobre '+fe.codigo+'.)']:[]));if(brief)continue;
+  L.push('PM: '+(st.venc?st.tipo+' VENCIDO en el peldaño de '+st.t+' h':'próximo '+st.tipo+' a '+st.t+' h (faltan '+st.rest+' h)')+' · escalera cada '+PMSTEP+' h ±'+PMTOL+' h'+(lp?' · último PM: '+lp.tipo+' a '+lp.h+' h ('+fd(lp.fecha)+')':' · sin PM registrado'),
    'Especificaciones:',...lines(e.dimensiones).map(a=>'- '+a.join(' | ')),
    'Subsistemas:',...lines(e.subsistemas).map(a=>'- '+a.join(' | ')),
    'Fluidos (compartimiento | fluido | capacidad):',...lines(e.fluidos).map(a=>'- '+a.join(' | ')),
@@ -1483,9 +1498,9 @@ function iaFleet(){const L=[],T=x=>String(x??'').replace(/\s+/g,' ').trim(),fd=x
  const ots=D.ots.slice().sort((a,b)=>String(b.fechaEmision||'').localeCompare(String(a.fechaEmision||''))),op=ots.filter(o=>o.estado!=='Cerrada'&&o.estado!=='Cancelada'),cl=ots.filter(o=>o.estado==='Cerrada').slice(0,15);
  const ol=o=>'- OT '+T(o.numero||o.id)+' | '+(eqById(o.equipo)||{codigo:o.equipo}).codigo+' | '+T(o.tipo)+' | '+T(o.estado)+' | emitida '+fd(o.fechaEmision)+(o.fechaCierre?' | cerrada '+fd(o.fechaCierre):'')+' | '+T(o.horometro)+' h | prioridad '+T(o.prioridad)+(o.sistema?' | sistema '+T(o.sistema):'')+(o.componente?' | '+T(o.componente):'')+(o.descFalla?' | falla: '+T(o.descFalla):'')+(o.causa?' | causa: '+T(o.causa):'')+(o.hh?' | HH '+T(o.hh):'')+' | tareas '+((o.tareas||[]).length);
  L.push('','=== ÓRDENES DE TRABAJO: '+D.ots.length+' en total · '+op.length+' abiertas ===',...op.map(ol));if(cl.length)L.push('Últimas cerradas:',...cl.map(ol));
- L.push('','=== TAREAS PREVENTIVAS (equipo | código | frecuencia | sistema | actividad | parámetro | insumo) ===',...D.tareas.map(t=>'- '+(eqById(t.equipo)||{codigo:t.equipo}).codigo.replace(/^CET-TMP-/,'')+' | '+t.codigo+' | '+t.frecuencia+' | '+(SIS[t.sistema]||t.sistema)+' | '+T(t.actividad)+' | '+T(t.parametro)+' | '+T(t.insumo)));
- L.push('','=== ALMACÉN (equipo | código | descripción | N/P | stock | costo S/ | crítico | bajo mínimo) ===',...D.repuestos.map(r=>{let lo=false;try{lo=stockCalc(r).rep}catch(x){}return '- '+(eqById(r.equipo)||{codigo:r.equipo}).codigo.replace(/^CET-TMP-/,'')+' | '+T(r.codigo)+' | '+T(r.descripcion)+' | '+T(r.parte)+' | '+T(r.stock)+' '+T(r.unidad)+' | '+T(r.costo)+' | '+T(r.critico)+(lo?' | BAJO MÍNIMO':'')}));
- if(typeof PLANOS!=='undefined')L.push('','=== PLANOS Y MANUALES (se abren en el menú «Planos y Documentación» › «Ver plano») ===',...PLANOS.map(p=>'- '+(eqById(p.eq)||{codigo:p.eq}).codigo.replace(/^CET-TMP-/,'')+' | '+p.sis+' | código '+p.cod+' | '+p.tit+' | '+p.file+(p.hojas?' | hojas: '+p.hojas.map(h=>h[0]+' '+h[1]+' (pág. '+h[2]+')').join('; '):'')+' | '+p.g.map(g=>g[0]+': '+g[1].join(', ')).join(' || ')));
+ L.push('','=== TAREAS PREVENTIVAS (equipo | código | frecuencia | sistema | actividad | parámetro | insumo) ===',...D.tareas.filter(t=>!fe||t.equipo===fe.id).map(t=>'- '+(eqById(t.equipo)||{codigo:t.equipo}).codigo.replace(/^CET-TMP-/,'')+' | '+t.codigo+' | '+t.frecuencia+' | '+(SIS[t.sistema]||t.sistema)+' | '+T(t.actividad)+' | '+T(t.parametro)+' | '+T(t.insumo)));
+ L.push('','=== ALMACÉN (equipo | código | descripción | N/P | stock | costo S/ | crítico | bajo mínimo) ===',...D.repuestos.filter(r=>{if(!fe||r.equipo===fe.id)return true;try{return stockCalc(r).rep}catch(x){return false}}).map(r=>{let lo=false;try{lo=stockCalc(r).rep}catch(x){}return '- '+(eqById(r.equipo)||{codigo:r.equipo}).codigo.replace(/^CET-TMP-/,'')+' | '+T(r.codigo)+' | '+T(r.descripcion)+' | '+T(r.parte)+' | '+T(r.stock)+' '+T(r.unidad)+' | '+T(r.costo)+' | '+T(r.critico)+(lo?' | BAJO MÍNIMO':'')}));
+ if(typeof PLANOS!=='undefined')L.push('','=== PLANOS Y MANUALES (se abren en el menú «Planos y Documentación» › «Ver plano») ===',...PLANOS.filter(p=>!fe||p.eq===fe.id).map(p=>'- '+(eqById(p.eq)||{codigo:p.eq}).codigo.replace(/^CET-TMP-/,'')+' | '+p.sis+' | código '+p.cod+' | '+p.tit+' | '+p.file+(p.hojas?' | hojas: '+p.hojas.map(h=>h[0]+' '+h[1]+' (pág. '+h[2]+')').join('; '):'')+' | '+p.g.map(g=>g[0]+': '+g[1].join(', ')).join(' || ')));
  const tc=D.tecnica.slice().sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||''))).slice(0,6);
  if(tc.length)L.push('','=== INSPECCIONES TÉCNICAS RECIENTES ===',...tc.map(x=>'- '+(eqById(x.equipo)||{codigo:x.equipo}).codigo+' | '+fd(x.fecha)+' | '+T(x.horometro)+' h'+(x.apto===false?' | NO apto':'')+(x.obs?' | '+T(x.obs):'')));
  L.push('','=== HORÓMETRO: '+D.horas.length+' lecturas registradas ===');
@@ -1508,6 +1523,37 @@ function iaScore(txt,T){const n=nrm(txt);let s=0;for(const w of T)if(n.includes(
 function iaLocal(q,e){const nq=nrm(q),T=iaTerms(q),out=[];const phys=PHYS.test(nq);
  if(bloq(e))out.push(`<p><b>⚠ ${esc(e.codigo)} está bloqueado: NO OPERAR.</b> ${esc(bloqMotivo(e))}</p>`);
  if(phys||/loto|bloque|candado|tarjeta|energ/.test(nq))out.push(lotoBox(e,'LOTO primero'));
+ /* 1) ficha técnica primero: motor, potencia, marca, serie, modelo, peso, dimensiones, aceite, fluidos, capacidades */
+ const TASKQ=/tarea|pm ?[1-4]|frecuen|cada cuant|procedim|como (se )?(cambi|hace|revis|engras|lubric)|pasos|engras|plan de/.test(nq);
+ const FAULT=/fuga|falla|ruido|recalient|diagnost|alarma|evento|sobrecal|vibra|no arranca|humo|291/.test(nq);
+ const isPart=/(numero|nro|n[o°º]?\.?) ?de ?parte|\bn ?\/ ?p\b|repuest|cilindro|filtro|sello|reten|cadena|component|\bkit\b|pieza|stock|correa|empaq|o-?ring|rodamient|manguera|bocina|codigo (de |del )?(parte|oem|repuesto)|part number/.test(nq)&&(!FAULT||/repuest|numero de parte|\bn ?\/ ?p\b|stock|codigo de parte/.test(nq));
+ const SPECX=/potenci|marca|serie|modelo|peso|dimension|medida|largo|longitud|ancho|alto|capacid|litro|ficha|especific|\bkw\b|\bhp\b|cilindrada/.test(nq);
+ const isSpec=/motor|potenci|marca|serie|modelo|peso|dimension|medida|largo|longitud|ancho|anchura|alto|altura|aceite|fluido|capacid|litro|combust|tanque|\bhp\b|\bkw\b|ficha|especific|fabric|\bano\b|cilindrada|rpm|refriger|grasa/.test(nq)&&!FAULT&&(!isPart||SPECX);
+ const isFl=/aceite|fluido|capacid|litro|combust|tanque|grasa|refriger|lubric|sae|vg\b/.test(nq);
+ let specDone=false,partDone=false;
+ if(isSpec){const ST=T.filter(w=>!['ficha','tecni','datos','dato','equip','maqui'].includes(w));const pick=(rows,keyF)=>{const sc=rows.map(a=>({a,s:iaScore(keyF(a),ST)})).filter(x=>x.s>0).sort((x,y)=>y.s-x.s);return sc.map(x=>x.a)};
+  const base=[['Marca',e.marca],['Modelo',e.modelo],['Tipo',e.tipo],['Serie chasis',e.serieChasis],['Serie motor',e.serieMotor],['Año',e.anio],['Horómetro',(e.horometro||0)+' h']].filter(x=>x[1]);
+  const fichaRows=[...lines(e.dimensiones),...lines(e.subsistemas)];
+  let fr=pick(fichaRows,a=>a.join(' ')+(/motor|diesel|potenc/i.test(a.join(' '))?' motor potencia':''));
+  const wantBase=/marca|serie|modelo|fabric|\bano\b/.test(nq)||!fr.length;
+  let h=`<h5>Ficha técnica · ${esc(e.codigo)} (${esc(e.marca||'')} ${esc(e.modelo||'')})</h5><ul>`;
+  if(wantBase)h+=base.map(([k,v])=>`<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join('');
+  const frShow=isFl&&!SPECX&&!wantBase?[]:fr.length?fr.slice(0,10):(isFl?[]:lines(e.dimensiones).slice(0,8));
+  h+=frShow.map(a=>`<li><b>${esc(a[0])}:</b> ${esc(a.slice(1).join(' · ')||'—')}</li>`).join('')+'</ul>';
+  if(isFl){const fl=lines(e.fluidos),ff=pick(fl,a=>a.join(' ')+' aceite fluido capacidad litros'),show=ff.length&&ff.length<fl.length?ff:fl;
+   h+=`<h5>Fluidos y capacidades (ficha técnica)</h5><ul>${show.map(a=>`<li><b>${esc(a[0])}:</b> ${esc(a.slice(1).join(' · '))}</li>`).join('')}</ul>`}
+  if(wantBase||frShow.length||isFl){out.push(h);specDone=true}}
+ /* 2) repuestos y códigos OEM: búsqueda directa en el catálogo del equipo */
+ if(isPart){const RP=D.repuestos.filter(r=>r.equipo===e.id),PT=T.filter(w=>!IAPGEN.has(w)&&!IAEQW.test(w)),codes=(q.match(/[A-Za-z0-9]+(?:[-./][A-Za-z0-9]+)+|\d{4,}(?:\s\d{3,})*/g)||[]).map(x=>nrm(x).replace(/\s+/g,''));
+  const sc=r=>{const t=[r.codigo,r.descripcion,r.parte].join(' '),z=nrm(t).replace(/\s+/g,'');return iaScore(t,PT)+codes.reduce((a,c)=>a+(z.includes(c)?10:0),0)};
+  const pl=(typeof PLANOS==='undefined'?[]:PLANOS).filter(p=>p.eq===e.id).flatMap(p=>p.g.flatMap(g=>g[1].map(x=>({p,g:g[0],x})))).map(i=>({i,s:iaScore(i.g+' '+i.x,PT)+codes.reduce((a,c)=>a+(nrm(i.x).replace(/\s+/g,'').includes(c)?10:0),0)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  if(!PT.length&&!codes.length){out.push(`<h5>Repuestos registrados · ${esc(shortCod(e))} (${RP.length})</h5>`+(RP.length?iaRepTab(RP.slice(0,25)):'<p>No hay repuestos registrados para este equipo.</p>'))}
+  else{const hits=RP.map(r=>({r,s:sc(r)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);const top=hits.length?hits.filter(x=>x.s>=hits[0].s*0.5):[];
+   if(top.length)out.push(`<h5>Repuestos y códigos · ${esc(shortCod(e))}</h5>`+iaRepTab(top.slice(0,10).map(x=>x.r)));
+   if(pl.length)out.push(`<h5>Códigos OEM en planos y manuales · ${esc(shortCod(e))}</h5><ul>${pl.slice(0,6).map(({i})=>'<li><b>'+esc(i.p.cod)+'</b> · '+esc(i.g)+': '+esc(i.x)+'</li>').join('')}</ul>`);
+   if(!top.length&&!pl.length){const mt=r=>{const n=nrm([r.codigo,r.descripcion,r.parte].join(' '));return PT.filter(w=>n.includes(w)).length},oth=D.repuestos.filter(r=>r.equipo!==e.id).map(r=>({r,s:sc(r)})).filter(x=>x.s>0&&(codes.length||mt(x.r)>=Math.min(2,PT.length))).sort((a,b)=>b.s-a.s).slice(0,4);
+    out.push(`<p><b>Ese número de parte específico no está registrado en el catálogo local de ${esc(shortCod(e))}.</b> Consulte el catálogo de partes del fabricante o regístrelo en «Almacén y costos». El catálogo local de ${esc(shortCod(e))} tiene ${RP.length} repuesto(s).</p>`+(oth.length?`<p class="muted"><small>En otros equipos sí figura algo parecido:</small></p>`+iaRepTab(oth.map(x=>x.r),true):''))}}
+  partDone=true}
  const want={fluidos:/aceite|fluido|refriger|grasa|capacid|litro|\bl\b|lubric|combust|diesel|hidraul|sae|vg|cuanto lleva/.test(nq),tecnica:/presion|temperat|rango|valor|juego|tension|psi|bar|medic|medir|toleranc|°c|rpm/.test(nq),checklist:/check|pre.?uso|antes de operar|diari|nivel|pc|punto critico/.test(nq),tareas:/tarea|pm[1-4]|50 ?h|4 ?h|frecuen|cada|cambi|reemplaz|mantenim|plan|torque|apriet|par/.test(nq),repuestos:/repuest|filtro|stock|parte|almacen|costo|codigo|kit/.test(nq),estado:/horometro|horas|proximo|toca|estado|bloque|operar|vencid|pm\b/.test(nq)};
  const pmq=(nq.match(/pm\s?([1-4])/)||[])[1];let hit=0;
  if(want.estado||/pm\b|proximo/.test(nq)){const s=pmState(e);out.push(`<h5>Estado</h5><p>${esc(e.codigo)} · ${esc(e.horometro||0)} h · ${s.venc?'<b>'+esc(s.tipo)+' vencido</b> desde '+esc(s.t)+' h':'próximo '+esc(s.tipo)+' a '+esc(s.t)+' h (faltan '+esc(s.rest)+' h)'}${bloq(e)?' · <b>NO OPERAR</b>':''}</p>`);hit++}
@@ -1529,41 +1575,61 @@ function iaLocal(q,e){const nq=nrm(q),T=iaTerms(q),out=[];const phys=PHYS.test(n
  const M=Math.max(0,...docs.map(d=>d.s));
  let keep=M>0?docs.filter(d=>d.s>=0.6*M):[];
  if(!keep.length&&(pmq||!T.length))keep=docs.filter(d=>want[S[d.si][0]]);
- const grp=S.map((sx,si)=>({sx,l:keep.filter(d=>d.si===si).sort((a,b)=>b.s-a.s)})).filter(g=>g.l.length).sort((a,b)=>b.l[0].s-a.l[0].s);
+ const skip=new Set([...(specDone?['fluidos']:[]),...(partDone?['repuestos']:[]),...((specDone||partDone)&&!TASKQ?['tareas','checklist','tecnica']:[]),...((specDone||partDone)&&!FAULT?['hall','backlog']:[])]);
+ const grp=S.map((sx,si)=>({sx,l:keep.filter(d=>d.si===si).sort((a,b)=>b.s-a.s)})).filter(g=>g.l.length&&!skip.has(g.sx[0])).sort((a,b)=>b.l[0].s-a.l[0].s);
  for(const g of grp){const max=pmq&&g.sx[0]==='tareas'?12:4;hit++;out.push(`<h5>${g.sx[1]}</h5><ul>${g.l.slice(0,max).map(d=>'<li>'+g.sx[4](d.it)+'</li>').join('')}</ul>${g.l.length>max?`<p class="muted"><small>y ${g.l.length-max} más (use el buscador Ctrl+K)</small></p>`:''}`)}
+  if(specDone||partDone)hit++;
  if(!hit&&!out.some(h=>h.includes('lotobox')))out.push(`<p>No encontré eso en los datos de ${esc(e.codigo)}. Pruebe con otra palabra (p. ej. «aceite motor», «presión», «PM2», «filtro», «plano eléctrico», «fuga») o use el buscador Ctrl+K para buscar en todos los equipos.</p>`);
  else if(!hit)out.push('<p>Cumpla estos pasos antes de cualquier intervención.</p>');
  return out.join('')}
 function iaTxt(t){return '<div class="txt">'+esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm,'<b>$1</b>')+'</div>'}
-async function iaAsk(q,e,c){const model=c.model||IADEF[c.prov],sys=IASYS2+'\n\n'+IASYS.split('\n').slice(1).join('\n')+'\n\n'+(e?'EQUIPO SOBRE EL QUE PREGUNTA: '+e.codigo+'\n\n':'El usuario no eligió equipo: responde para la flota o pregunta a cuál se refiere.\n\n')+'DATOS EN VIVO DEL TALLER (aplicación CETEMIN):\n'+iaFleet();
+async function iaAsk(q,e,c){const model=c.model||IADEF[c.prov],sys=IASYS2+'\n\n'+IASYS.split('\n').slice(1).join('\n')+'\n\n'+(e?'EQUIPO SOBRE EL QUE PREGUNTA: '+e.codigo+'\n\n':'El usuario no eligió equipo: responde para la flota o pregunta a cuál se refiere.\n\n')+'DATOS EN VIVO DEL TALLER (aplicación CETEMIN):\n'+iaFleet(e);
  const hist=IA.h.filter(m=>m.txt!=null).slice(-10).map(m=>({role:m.r==='u'?'user':'assistant',content:m.txt}));while(hist.length&&hist[0].role!=='user')hist.shift();
- const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),90000);
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),c.prov==='gemini'?IA_TMO:90000);
  try{if(c.prov==='anthropic'){const go=async fb=>{const hd={'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};const body={model,max_tokens:4000,system:sys,messages:hist,output_config:{effort:'low'}};if(fb){hd['anthropic-beta']='server-side-fallback-2026-07-01';body.fallbacks='default'}return fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:hd,body:JSON.stringify(body),signal:ac.signal})};
    let r=await go(true);if(r.status===400){const t=await r.clone().text();if(/fallback/i.test(t))r=await go(false)}
    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
    if(j.stop_reason==='refusal')return{refusal:true};
    return{text:(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim()}}
-  const body=JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]})),generationConfig:{temperature:0.3}});
+  const body=JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]})),generationConfig:{temperature:0.3,maxOutputTokens:1024,thinkingConfig:{thinkingBudget:0}}});
+  const bodyNT=body.replace(',"thinkingConfig":{"thinkingBudget":0}','');
   let r,j,ms=[...new Set([IA.gm||model,model,...IAFB])];
-  for(const mo of ms){r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(mo)+':generateContent?key='+encodeURIComponent(c.key),{method:'POST',headers:{'content-type':'application/json'},body,signal:ac.signal});j=await r.json().catch(()=>({}));
+  const gurl=mo=>'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(mo)+':generateContent?key='+encodeURIComponent(c.key);
+  for(const mo of ms){r=await fetch(gurl(mo),{method:'POST',headers:{'content-type':'application/json'},body,signal:ac.signal});j=await r.json().catch(()=>({}));
+   if(r.status===400&&/thinking/i.test(String((j.error&&j.error.message)||''))){r=await fetch(gurl(mo),{method:'POST',headers:{'content-type':'application/json'},body:bodyNT,signal:ac.signal});j=await r.json().catch(()=>({}))}
+   if(r.status===429){IA.quota=Date.now();break}
    if(r.ok){IA.gm=mo;break}const em=String((j.error&&j.error.message)||'');if(!(r.status===404||(r.status===400&&/not found|not supported|no longer|unavailable/i.test(em))))break}
   if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
   const cd=(j.candidates||[])[0];if(!cd||cd.finishReason==='SAFETY'||(j.promptFeedback&&j.promptFeedback.blockReason))return{refusal:true};
   return{text:((cd.content&&cd.content.parts)||[]).map(p=>p.text||'').join('').trim()}}
  finally{clearTimeout(tm)}}
+const IALOC='Modo Local · Datos del Taller';
+function iaLocalAns(q,e){if(e)return{r:'a',html:iaLocal(q,e),src:IALOC+' · '+shortCod(e)};const fl=iaFleetLocal(q);return fl?{r:'a',html:fl,src:IALOC+' · flota'}:{r:'a',html:'Elija arriba el equipo sobre el que pregunta (o nómbrelo: CF01, JP01, JB02).',src:IALOC}}
+/* consultas sin equipo elegido: repuestos, stock y bajo mínimo de toda la flota */
+function iaFleetLocal(q){const nq=nrm(q);if(!/repuest|stock|almacen|minimo|critico|parte|filtro|codigo|sello|cilindro|cadena|kit|pieza/.test(nq))return '';
+ const PT=iaTerms(q).filter(w=>!IAPGEN.has(w)&&!IAEQW.test(w)),R=D.repuestos.map(r=>{let lo=false;try{lo=stockCalc(r).rep}catch(x){}return{r,lo,s:iaScore([r.codigo,r.descripcion,r.parte].join(' '),PT)}});
+ let L=PT.length?R.filter(x=>x.s>0).sort((a,b)=>b.s-a.s):R.filter(x=>x.lo||/critic|minimo/.test(nq)&&x.r.critico&&/^s|1|true/i.test(String(x.r.critico)));
+ if(!PT.length&&!L.length)L=R.filter(x=>x.lo);
+ const head=PT.length?'Repuestos que coinciden en la flota':'Repuestos en stock bajo mínimo (toda la flota)';
+ if(!L.length)return `<h5>${head}</h5><p>${PT.length?'Ese repuesto no está registrado en el catálogo local de ningún equipo.':'Ningún repuesto está bajo su stock mínimo.'} Revise «Almacén y costos».</p>`;
+ return `<h5>${head}</h5>`+iaRepTab(L.slice(0,25).map(x=>x.r),true)}
+function iaRepTab(rs,eqc){return '<ul>'+rs.map(r=>{let lo=false;try{lo=stockCalc(r).rep}catch(x){}const e=eqById(r.equipo);return '<li><b>'+esc(r.codigo)+'</b>'+(eqc&&e?' ('+esc(shortCod(e))+')':'')+' · '+esc(r.descripcion)+(r.parte?' · N.º de parte: '+esc(r.parte):'')+' · <b>stock: '+esc(r.stock??'—')+' '+esc(r.unidad||'')+'</b>'+(lo?' · <b>BAJO MÍNIMO</b>':'')+'</li>'}).join('')+'</ul>'}
+const IAEQW=/^(cf01|jp01|jb02|966h?|966|rapto|resem|boome|281|b281|rb281|atlas|copco|caterp|cat|jumbo|44-2r|jmc-5|jmc|deutz)$/;
+const IAPGEN=new Set(['numer','nro','parte','codig','repue','stock','compo','pieza','oem','part','numbe','tiene','hay','cuant','dispo','almac','actua','catal','regis','cual','usa','lleva','sirve','oem.']);
 async function iaSend(){const ta=$('#iaq'),q=ta.value.trim();if(!q||IA.busy)return;const e=iaDetect(q)||iaEq();
- if(!e&&!iaOnline()){IA.h.push({r:'u',html:esc(q),txt:q},{r:'a',html:'Primero elija arriba el equipo sobre el que pregunta.',src:'Copiloto'});ta.value='';iaDraw();return}
+ if(!e&&!iaOnline()){const fl=iaFleetLocal(q);IA.h.push({r:'u',html:esc(q),txt:q},fl?{r:'a',html:fl,src:IALOC+' · flota'}:{r:'a',html:'Elija arriba el equipo sobre el que pregunta (o nómbrelo: CF01, JP01, JB02).',src:IALOC});ta.value='';iaDraw();return}
  IA.h.push({r:'u',html:esc(q),txt:q});ta.value='';const c=iaCfg();
- if(!iaOnline()){IA.h.push({r:'a',html:iaLocal(q,e),src:'Base local · '+shortCod(e)+(c.prov&&c.key?' · sin internet':'')});iaHead();iaDraw();return}
+ if(!iaOnline()){IA.h.push({r:'a',html:iaLocal(q,e),src:IALOC+' · '+shortCod(e)});iaHead();iaDraw();return}
  IA.busy=true;iaDraw();
  try{const r=await iaAsk(q,e,c);
-  if(r.refusal||!r.text){IA.h.push(e?{r:'a',html:iaLocal(q,e),src:'Base local · '+shortCod(e)}:{r:'a',html:'Elija arriba el equipo sobre el que pregunta.',src:'Copiloto'})}
+  if(r.refusal||!r.text){IA.h.push(iaLocalAns(q,e))}
   else{const need=PHYS.test(nrm(q))&&!/loto/i.test(r.text);IA.h.push({r:'a',html:(need&&e?lotoBox(e,'LOTO primero'):'')+iaTxt(r.text),txt:r.text,src:(c.prov==='gemini'?'Gemini '+(IA.gm||c.model).replace(/^gemini-/,''):'Claude')+' · datos del taller'+(e?' · '+shortCod(e):'')})}}
- catch(err){IA.err=err.name==='AbortError'?'tiempo agotado':String(err.message||'sin conexión');IA.h.push(e?{r:'a',html:iaLocal(q,e),src:'Base local · '+shortCod(e)+' · Gemini no disponible'}:{r:'a',html:'Sin conexión con Gemini. Elija arriba el equipo y respondo con la base local.',src:'Copiloto'})}
+ catch(err){IA.err=err.name==='AbortError'?'tiempo agotado':String(err.message||'sin conexión');IA.h.push(iaLocalAns(q,e))}
  finally{IA.busy=false;iaHead();iaDraw()}}
 
 document.addEventListener('keydown',ev=>{
  if((ev.ctrlKey||ev.metaKey)&&!ev.altKey&&(ev.key==='k'||ev.key==='K')){ev.preventDefault();if($('#gs').hidden)gsOpen();else gsClose();return}
+ if(ev.key==='/'&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&$('#gs').hidden&&!(ev.target&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)||ev.target.isContentEditable))&&$('#modal').hidden){ev.preventDefault();gsOpen();return}
  if(ev.key==='Escape'){if(!$('#gs').hidden){gsClose();ev.stopImmediatePropagation();return}if(!$('#iapanel').hidden&&$('#modal').hidden&&$('#pv').hidden){iaClose();ev.stopImmediatePropagation();return}}
  if(ev.target&&ev.target.id==='gsq'){const b=[...document.querySelectorAll('#gsr .gsit')];if(ev.key==='Enter'&&b[0]){ev.preventDefault();b[0].click()}else if(ev.key==='ArrowDown'&&b[0]){ev.preventDefault();b[0].focus()}}
  else if(ev.target&&ev.target.classList&&ev.target.classList.contains('gsit')&&(ev.key==='ArrowDown'||ev.key==='ArrowUp')){ev.preventDefault();const b=[...document.querySelectorAll('#gsr .gsit')],i=b.indexOf(ev.target),n=i+(ev.key==='ArrowDown'?1:-1);if(n<0)$('#gsq').focus();else if(b[n])b[n].focus()}
@@ -1573,7 +1639,9 @@ document.addEventListener('change',ev=>{if(ev.target.id==='iaprov'){const m=$('#
 document.addEventListener('click',ev=>{const g=$('#gs');if(ev.target===g){gsClose();return}
  const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='gsopen')gsOpen();
- else if(a==='gsgo'){const x=GSR[+b.dataset.i];if(!x)return;gsClose();openModal(gsDetail(x))}
+ else if(a==='gsgo'){const x=GSR[+b.dataset.i];if(!x)return;if(x.cat==='pantallas'){gsNav(x);return}gsClose();openModal(gsDetail(x))}
+ else if(a==='gspv'){const p=D.preuso.find(y=>y.id===b.dataset.id);closeModal();if(p)showPreview('PreUso-'+(p.fecha||'')+'-'+(eqById(p.equipo)||{codigo:''}).codigo,docPU(p))}
+ else if(a==='gsot'){const o=D.ots.find(y=>y.id===b.dataset.id);closeModal();if(o){F.otTab='ot';if(location.hash!=='#ot')location.hash='#ot';setTimeout(()=>openOT(o),60)}}
  else if(a==='gsnav'){const x=GSR[+b.dataset.i];if(x)gsNav(x)}
  else if(a==='gsback'){closeModal();gsOpen()}
  else if(a==='iaopen'){if($('#iapanel').hidden)iaOpen();else iaClose()}
