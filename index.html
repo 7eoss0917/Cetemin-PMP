@@ -1441,7 +1441,7 @@ function gsNav(x){if(x.act==='ia'){closeModal();gsClose();iaOpen();return}const 
 const IADEF={anthropic:'claude-opus-5-5',gemini:'gemini-flash-latest'};
 /* si la cuenta ya no tiene acceso a gemini-2.5-flash (404), se prueba con estos, en orden */
 const IAFB=['gemini-3.6-flash','gemini-2.5-flash'];
-const IA_TMO=6000;/* Gemini: si no responde en 6 s, contesta el modo local */
+const IA_TMO=20000;/* Gemini: solo si no responde en 20 s (red caída o lenta) contesta el modo local */
 const IA={h:[],busy:false};
 const iaCfg=()=>{const gk=localGet('gemini-key',''),sp=localGet('ia-prov',''),fk=FBK.k,p=sp==='local'?'':(sp||((gk||fk)?'gemini':'')),m=localGet('ia-model',''),mk=p==='gemini'?(gk||localGet('ia-key','')):'';
  return{prov:p,fb:p==='gemini'&&!mk&&!!fk,key:p==='gemini'?(mk||fk):p?localGet('ia-key',''):'',model:p==='gemini'&&(!m||m==='gemini-2.5-flash'||m==='gemini-flash-latest')?IADEF.gemini:m}};
@@ -1583,8 +1583,29 @@ function iaLocal(q,e){const nq=nrm(q),T=iaTerms(q),out=[];const phys=PHYS.test(n
  else if(!hit)out.push('<p>Cumpla estos pasos antes de cualquier intervención.</p>');
  return out.join('')}
 function iaTxt(t){return '<div class="txt">'+esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm,'<b>$1</b>')+'</div>'}
-async function iaAsk(q,e,c){const model=c.model||IADEF[c.prov],sys=IASYS2+'\n\n'+IASYS.split('\n').slice(1).join('\n')+'\n\n'+(e?'EQUIPO SOBRE EL QUE PREGUNTA: '+e.codigo+'\n\n':'El usuario no eligió equipo: responde para la flota o pregunta a cuál se refiere.\n\n')+'DATOS EN VIVO DEL TALLER (aplicación CETEMIN):\n'+iaFleet(e);
- const hist=IA.h.filter(m=>m.txt!=null).slice(-10).map(m=>({role:m.r==='u'?'user':'assistant',content:m.txt}));while(hist.length&&hist[0].role!=='user')hist.shift();
+/* Datos oficiales del taller SOLO del equipo activo (sin fotos ni firmas): ficha, criticidad, PMP, tareas, OT, historial, repuestos y planos */
+function iaEqJSON(e){const id=e.id,T=x=>typeof x==='string'?x.replace(/\s+/g,' ').trim():x,ln=t=>lines(t).map(a=>a.map(T));
+ const noMedia=o=>{const r={};for(const k in o){const v=o[k];if(typeof v==='string'&&/^data:/.test(v))continue;if(/firma|foto/i.test(k)&&typeof v!=='number')continue;r[k]=Array.isArray(v)?v.map(x=>x&&typeof x==='object'?noMedia(x):x):v&&typeof v==='object'?noMedia(v):v}return r};
+ let st={},v=NaN,dm=null,lp=null,ac=null,pr=[];try{st=pmState(e)}catch(x){}try{v=ic(e)}catch(x){}try{const k=kpis('3m',id);if(isFinite(k.dm))dm=Math.round(k.dm)}catch(x){}try{lp=lastPM(e)}catch(x){}try{ac=annualCount(e)}catch(x){}try{pr=prioOf(e).map(x=>({sistema:x.n,puntaje:x.t}))}catch(x){}
+ const pu=D.preuso.filter(p=>p.equipo===id).sort((a,b)=>String(b.fh||b.fecha).localeCompare(String(a.fh||a.fecha)));
+ const rep=D.repuestos.filter(r=>r.equipo===id).map(r=>{let lo=false;try{lo=stockCalc(r).rep}catch(x){}return{codigo:r.codigo,descripcion:T(r.descripcion),numeroParte:T(r.parte),stock:r.stock,unidad:r.unidad,costo:r.costo,critico:r.critico,bajoMinimo:lo,cantPM:{PM1:r.pm1,PM2:r.pm2,PM3:r.pm3,PM4:r.pm4}}});
+ return JSON.stringify({
+  fichaInventario:{codigo:e.codigo,marca:e.marca,modelo:e.modelo,tipo:e.tipo,descripcion:T(e.descripcion),serieChasis:T(e.serieChasis),serieMotor:T(e.serieMotor),anio:e.anio,estado:e.estado||'Operativo',bloqueado:bloq(e)?T(String(bloqMotivo(e)).replace(/<[^>]+>/g,'')):false,horometro:e.horometro||0,horasPercusion:e.horPerc||null,usoSemanal:e.usoSemanal,especificaciones:ln(e.dimensiones),subsistemas:ln(e.subsistemas),fluidos:ln(e.fluidos),loto:lotoList(e),rangosInspeccionTecnica:tecList(e).map(x=>({sistema:x.s,parametro:x.t,rango:rng(x)||''})),notasTecnicas:T(e.ficha||'')},
+  criticidad:{indice:isFinite(v)?v:null,clase:isFinite(v)?clase(v):'incompleta',criterios:CR8.map(c=>({criterio:c[1],valor:e[c[0]]??null})),prioridadSistemas:pr},
+  programaPMP:{escaleraHoras:PMSTEP,toleranciaHoras:PMTOL,estado:st.venc?st.tipo+' VENCIDO en el peldaño de '+st.t+' h':'próximo '+st.tipo+' a '+st.t+' h (faltan '+st.rest+' h)',ultimoPM:lp,pmPorAnio:ac,disponibilidad3mPct:dm},
+  tareasPM:D.tareas.filter(t=>t.equipo===id).map(t=>({codigo:t.codigo,frecuencia:t.frecuencia,sistema:SIS[t.sistema]||t.sistema,subsistema:t.subsistema,actividad:T(t.actividad),parametro:T(t.parametro),insumo:T(t.insumo),hh:t.hh,responsable:t.responsable})),
+  ordenesTrabajo:D.ots.filter(o=>o.equipo===id).sort((a,b)=>String(b.fechaEmision||'').localeCompare(String(a.fechaEmision||''))).slice(0,30).map(o=>({numero:o.numero,tipo:o.tipo,estado:o.estado,prioridad:o.prioridad,origen:o.origen,emision:o.fechaEmision,cierre:o.fechaCierre||'',horometro:o.horometro,sistema:o.sistema,componente:o.componente,causa:T(o.causa),falla:T(o.descFalla),trabajo:T(o.trabajo),estadoFinal:o.estadoFinal,hh:o.hh,repuestos:(o.repuestos||[]).map(x=>{const r=D.repuestos.find(y=>y.id===x.rid);return{codigo:r?r.codigo:x.rid,cant:x.ejec||x.cant,usado:!!x.usado}})})),
+  historial:{checklists:pu.slice(0,3).map((p,i)=>noMedia({fecha:p.fecha,horometro:p.horometro,operador:p.operador,apto:p.apto,resumen:(()=>{const rs=p.resultados||[],c=m=>rs.filter(r=>(r.m||COND[r.r])===m).length;return rs.length+' puntos: '+c('B')+' B / '+c('M')+' M / '+c('N/A')+' N/A'})(),resultados:(p.resultados||[]).map(r=>({grupo:r.s,item:r.t,condicion:r.m||COND[r.r]||'',puntoCritico:!!r.pc,obs:T(r.obs||'')})).filter(r=>i===0||r.condicion==='M'),observacionGeneral:T(p.obsGen||'')})),
+   backlog:D.backlog.filter(b=>b.equipo===id).map(b=>({fecha:b.fecha,prioridad:b.prioridad,estado:b.estado||'Pendiente',fuente:b.fuente,descripcion:T(b.descripcion),ot:b.ot||''})),
+   inspeccionesTecnicas:D.tecnica.filter(x=>x.equipo===id).slice(-5).map(x=>noMedia({fecha:x.fecha,horometro:x.horometro,evaluador:x.evaluador,apto:x.apto,items:(x.items||[]).filter(y=>y.estado==='r'||y.estado==='a')})),
+   horometro:D.horas.filter(x=>x.equipo===id).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))).slice(0,10).map(x=>({fecha:x.fecha,inicial:x.hi,final:x.hf,operador:x.operador}))},
+  repuestos:rep,
+  planosYManuales:(typeof PLANOS==='undefined'?[]:PLANOS).filter(p=>p.eq===id).map(p=>({codigo:p.cod,sistema:p.sis,titulo:p.tit,archivo:p.file,hojas:(p.hojas||[]).map(h=>h[0]+' '+h[1]+' (pág. '+h[2]+')'),componentes:p.g.map(g=>({grupo:g[0],items:g[1]}))}))})}
+function iaSysEq(e){const nom=e.codigo+' · '+[e.marca,e.modelo].filter(Boolean).join(' ')+(e.tipo?' ('+e.tipo+')':'');
+ return 'Eres un copiloto experto en mantenimiento de maquinaria pesada. Estás asistiendo EXCLUSIVAMENTE sobre el equipo '+nom+'. Basa tu respuesta en los siguientes datos oficiales del taller para este equipo: '+iaEqJSON(e)+'\nComplementa la explicación con tu conocimiento técnico en línea (diagnósticos, buenas prácticas, funcionamiento), pero tienes estrictamente prohibido mencionar, cruzar o mezclar datos, códigos de repuestos o tareas de los otros equipos de la flota.\n\n'+
+  'Reglas de respuesta: responde en español claro, breve y en pasos numerados, como ingeniero de mantenimiento minero del Taller de Maquinaria Pesada CETEMIN (Perú). Los valores OEM (torques, presiones, capacidades, códigos, números de parte, intervalos) salen SOLO de los datos oficiales anteriores: si un dato no está, dilo y remite al manual del fabricante; nunca lo inventes. Cuando algo venga de tu conocimiento general, márcalo como «criterio general». Si la consulta toca un circuito, componente o falla y hay planos en los datos, indica el código del plano y la hoja o página, que se abre en «Planos y Documentación» › «Ver plano». Fecha de hoy: '+today()+'.\n'+IASYS.split('\n').slice(1).join('\n')}
+async function iaAsk(q,e,c){const model=c.model||IADEF[c.prov],sys=iaSysEq(e);
+ const hist=IA.h.filter(m=>m.txt!=null&&m.eq===e.id).slice(-10).map(m=>({role:m.r==='u'?'user':'assistant',content:m.txt}));while(hist.length&&hist[0].role!=='user')hist.shift();
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),c.prov==='gemini'?IA_TMO:90000);
  try{if(c.prov==='anthropic'){const go=async fb=>{const hd={'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};const body={model,max_tokens:4000,system:sys,messages:hist,output_config:{effort:'low'}};if(fb){hd['anthropic-beta']='server-side-fallback-2026-07-01';body.fallbacks='default'}return fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:hd,body:JSON.stringify(body),signal:ac.signal})};
    let r=await go(true);if(r.status===400){const t=await r.clone().text();if(/fallback/i.test(t))r=await go(false)}
@@ -1616,14 +1637,16 @@ function iaFleetLocal(q){const nq=nrm(q);if(!/repuest|stock|almacen|minimo|criti
 function iaRepTab(rs,eqc){return '<ul>'+rs.map(r=>{let lo=false;try{lo=stockCalc(r).rep}catch(x){}const e=eqById(r.equipo);return '<li><b>'+esc(r.codigo)+'</b>'+(eqc&&e?' ('+esc(shortCod(e))+')':'')+' · '+esc(r.descripcion)+(r.parte?' · N.º de parte: '+esc(r.parte):'')+' · <b>stock: '+esc(r.stock??'—')+' '+esc(r.unidad||'')+'</b>'+(lo?' · <b>BAJO MÍNIMO</b>':'')+'</li>'}).join('')+'</ul>'}
 const IAEQW=/^(cf01|jp01|jb02|966h?|966|rapto|resem|boome|281|b281|rb281|atlas|copco|caterp|cat|jumbo|44-2r|jmc-5|jmc|deutz)$/;
 const IAPGEN=new Set(['numer','nro','parte','codig','repue','stock','compo','pieza','oem','part','numbe','tiene','hay','cuant','dispo','almac','actua','catal','regis','cual','usa','lleva','sirve','oem.']);
-async function iaSend(){const ta=$('#iaq'),q=ta.value.trim();if(!q||IA.busy)return;const e=iaDetect(q)||iaEq();
- if(!e&&!iaOnline()){const fl=iaFleetLocal(q);IA.h.push({r:'u',html:esc(q),txt:q},fl?{r:'a',html:fl,src:IALOC+' · flota'}:{r:'a',html:'Elija arriba el equipo sobre el que pregunta (o nómbrelo: CF01, JP01, JB02).',src:IALOC});ta.value='';iaDraw();return}
- IA.h.push({r:'u',html:esc(q),txt:q});ta.value='';const c=iaCfg();
+async function iaSend(){const ta=$('#iaq'),q=ta.value.trim();if(!q||IA.busy)return;
+ /* equipo activo = el elegido en el selector del copiloto; si no hay ninguno, el que nombre la pregunta */
+ const e=iaEq()||iaDetect(q);
+ if(!e){const fl=iaOnline()?'':iaFleetLocal(q);IA.h.push({r:'u',html:esc(q),txt:q},fl?{r:'a',html:fl,src:IALOC+' · flota'}:{r:'a',html:'Elija arriba el equipo (CF01, JP01 o JB02): el copiloto responde solo con los datos de ese equipo.',src:'Copiloto'});ta.value='';iaDraw();return}
+ IA.h.push({r:'u',html:esc(q),txt:q,eq:e.id});ta.value='';const c=iaCfg();
  if(!iaOnline()){IA.h.push({r:'a',html:iaLocal(q,e),src:IALOC+' · '+shortCod(e)});iaHead();iaDraw();return}
  IA.busy=true;iaDraw();
  try{const r=await iaAsk(q,e,c);
   if(r.refusal||!r.text){IA.h.push(iaLocalAns(q,e))}
-  else{const need=PHYS.test(nrm(q))&&!/loto/i.test(r.text);IA.h.push({r:'a',html:(need&&e?lotoBox(e,'LOTO primero'):'')+iaTxt(r.text),txt:r.text,src:(c.prov==='gemini'?'Gemini '+(IA.gm||c.model).replace(/^gemini-/,''):'Claude')+' · datos del taller'+(e?' · '+shortCod(e):'')})}}
+  else{const need=PHYS.test(nrm(q))&&!/loto/i.test(r.text);IA.h.push({r:'a',eq:e.id,html:(need?lotoBox(e,'LOTO primero'):'')+iaTxt(r.text),txt:r.text,src:'EN LÍNEA + DATOS DEL TALLER · '+shortCod(e)})}}
  catch(err){IA.err=err.name==='AbortError'?'tiempo agotado':String(err.message||'sin conexión');IA.h.push(iaLocalAns(q,e))}
  finally{IA.busy=false;iaHead();iaDraw()}}
 
