@@ -280,7 +280,7 @@ body.r-est [data-a="xl"],body.r-est [data-a="dlapp"],body.r-est [data-a="impjson
 <div class="gs" id="gs" hidden=""><div class="gsbox" role="dialog" aria-modal="true" aria-label="Buscador global"><div class="gsin"><input id="gsq" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar en todo el programa: 291-5, OT, almacén, RENR8828, PM2…" aria-label="Texto a buscar"><kbd>Esc</kbd></div><div class="gsr" id="gsr" aria-live="polite"></div></div></div>
 <button id="iafab" data-a="iaopen" aria-label="Abrir copiloto de taller" title="Copiloto de taller">IA</button>
 <aside id="iapanel" hidden="" aria-label="Copiloto de taller"><div class="iahd"><h3>Copiloto de taller</h3><span class="iamode off" id="iamode">Sin conexión</span><button data-a="iacfg" title="Configurar clave de Google Gemini" aria-label="Configurar IA en línea">⚙️</button><button data-a="iaclose" title="Cerrar" aria-label="Cerrar copiloto">✕</button></div>
-<div class="iacfg" id="iacfg" hidden=""><label>Proveedor<select id="iaprov"><option value="gemini">Google · Gemini (recomendado)</option><option value="anthropic">Anthropic · Claude</option><option value="">Solo base local (sin IA en línea)</option></select></label><label>Clave API<input id="iakey" type="password" autocomplete="off" placeholder="Pegue aquí su clave de Google AI Studio"></label><label>Modelo<input id="iamodel" type="text" autocomplete="off"></label><p>La clave se guarda solo en este navegador (localStorage, <code>cet-gemini-key</code>). No está escrita en el programa, no va en «Exportar JSON», ni en la copia descargada, ni en la nube. Modelo por defecto: gemini-2.5-flash (si la clave no tiene acceso, usa gemini-flash-latest). Con Claude: claude-sonnet-5-5. El copiloto espera hasta 60 s (si Google limita la cuota o está saturado, reintenta una vez con gemini-2.5-flash-lite); si no hay respuesta, sin internet o con la cuota agotada, responde el modo local. Si no hay clave en este navegador, usa automáticamente la clave compartida del taller guardada en Firebase (<code>geminiKey</code>), sin copiarla aquí. Sin clave o sin internet, el copiloto responde con la base local del taller.</p><div class="row"><button class="btn p" data-a="iasave">Guardar</button><button class="btn" data-a="iadelkey">Borrar clave</button></div></div>
+<div class="iacfg" id="iacfg" hidden=""><label>Proveedor<select id="iaprov"><option value="gemini">Google · Gemini (recomendado)</option><option value="anthropic">Anthropic · Claude</option><option value="">Solo base local (sin IA en línea)</option></select></label><label>Clave API<input id="iakey" type="password" autocomplete="off" placeholder="Pegue aquí su clave de Google AI Studio"></label><label>Modelo<input id="iamodel" type="text" autocomplete="off"></label><p>La clave se guarda solo en este navegador (localStorage, <code>cet-gemini-key</code>). No está escrita en el programa, no va en «Exportar JSON», ni en la copia descargada, ni en la nube. Modelo por defecto: gemini-2.5-flash (si la clave no tiene acceso, usa gemini-flash-latest). Con Claude: claude-sonnet-5-5. El copiloto espera hasta 45 s por intento y, si Google limita la cuota (429), está saturado (503) o no responde, espera 2 s y reintenta con gemini-2.5-flash y luego con gemini-2.0-flash (si un modelo no existe para la clave, prueba gemini-flash-latest y gemini-3.6-flash). Solo si fallan los 3 responde el modo local, mostrando el código del error. Si no hay clave en este navegador, usa automáticamente la clave compartida del taller guardada en Firebase (<code>geminiKey</code>), sin copiarla aquí. Sin clave o sin internet, el copiloto responde con la base local del taller.</p><div class="row"><button class="btn p" data-a="iasave">Guardar</button><button class="btn" data-a="iadelkey">Borrar clave</button></div></div>
 <div class="iaeq" id="iaeq"></div><div class="iamsgs" id="iamsgs" aria-live="polite"></div>
 <div class="iaft"><textarea id="iaq" placeholder="Ej.: ¿qué aceite lleva el motor? ¿cómo cambio el filtro hidráulico?" aria-label="Consulta"></textarea><button class="btn p" data-a="iasend">Enviar</button></div></aside>
 <div id="toast" hidden=""></div>
@@ -1504,8 +1504,8 @@ function gsNav(x){if(x.act==='ia'){closeModal();gsClose();iaOpen();return}const 
 const IADEF={anthropic:'claude-sonnet-5-5',gemini:'gemini-2.5-flash'};
 /* si la cuenta ya no tiene acceso a gemini-2.5-flash (404), se prueba con estos, en orden */
 const IAFB=['gemini-flash-latest','gemini-3.6-flash'];/* solo si Google responde 404 (modelo no disponible para la clave) */
-const IA_TMO=60000;/* IA en línea: se espera hasta 60 s (respuestas técnicas largas); solo después responde el modo local */
-const IA_LITE='gemini-2.5-flash-lite';/* reintento único tras 2 s si Google responde 429 (cuota) o 503 (saturado) */
+const IA_TMO=45000;/* IA en línea: hasta 45 s por intento (Ronda 19); solo si fallan los 3 modelos responde el modo local */
+const IA_LITE='gemini-2.5-flash-lite',IA_G3='gemini-3.6-flash',IA_RETRY=['gemini-2.5-flash','gemini-2.0-flash'];/* Ronda 20: respaldo pedido = gemini-2.5-flash y luego gemini-2.0-flash (flash-lite devolvía 404); IA_LITE/IA_G3 ya no se usan en la cadena *//* 3.er modelo de respaldo: gemini-2.0-flash fue retirado por Google (1-jun-2026); su reemplazo oficial es gemini-3.6-flash *//* reintento único tras 2 s si Google responde 429 (cuota) o 503 (saturado) */
 const IA={h:[],busy:false};
 const iaCfg=()=>{const gk=localGet('gemini-key',''),sp=localGet('ia-prov',''),fk=FBK.k,p=sp==='local'?'':(sp||((gk||fk)?'gemini':'')),m=localGet('ia-model',''),mk=p==='gemini'?(gk||localGet('ia-key','')):'';
  return{prov:p,fb:p==='gemini'&&!mk&&!!fk,key:p==='gemini'?(mk||fk):p?localGet('ia-key',''):'',model:p==='gemini'&&(!m||m==='gemini-2.5-flash'||m==='gemini-flash-latest')?IADEF.gemini:m}};
@@ -1665,35 +1665,71 @@ function iaEqJSON(e){const id=e.id,T=x=>typeof x==='string'?x.replace(/\s+/g,' '
    horometro:D.horas.filter(x=>x.equipo===id).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))).slice(0,10).map(x=>({fecha:x.fecha,inicial:x.hi,final:x.hf,operador:x.operador}))},
   repuestos:rep,
   planosYManuales:(typeof PLANOS==='undefined'?[]:PLANOS).filter(p=>p.eq===id).map(p=>({codigo:p.cod,sistema:p.sis,titulo:p.tit,archivo:p.file,hojas:(p.hojas||[]).map(h=>h[0]+' '+h[1]+' (pág. '+h[2]+')'),componentes:p.g.map(g=>({grupo:g[0],items:g[1]}))}))})}
-function iaSysEq(e){const nom=e.codigo+' · '+[e.marca,e.modelo].filter(Boolean).join(' ')+(e.tipo?' ('+e.tipo+')':'');
- return 'Eres un copiloto experto en mantenimiento de maquinaria pesada. Estás asistiendo EXCLUSIVAMENTE sobre el equipo '+nom+'. Basa tu respuesta en los siguientes datos oficiales del taller para este equipo: '+iaEqJSON(e)+'\nComplementa la explicación con tu conocimiento técnico en línea (diagnósticos, buenas prácticas, funcionamiento), pero tienes estrictamente prohibido mencionar, cruzar o mezclar datos, códigos de repuestos o tareas de los otros equipos de la flota.\n\n'+
-  'Reglas de respuesta: responde en español claro, breve y en pasos numerados, como ingeniero de mantenimiento minero del Taller de Maquinaria Pesada CETEMIN (Perú). Los valores OEM (torques, presiones, capacidades, códigos, números de parte, intervalos) salen SOLO de los datos oficiales anteriores: si un dato no está, dilo y remite al manual del fabricante; nunca lo inventes. Cuando algo venga de tu conocimiento general, márcalo como «criterio general». Si la consulta toca un circuito, componente o falla y hay planos en los datos, indica el código del plano y la hoja o página, que se abre en «Planos y Documentación» › «Ver plano». Fecha de hoy: '+today()+'.\n'+IASYS.split('\n').slice(1).join('\n')}
-async function iaAsk(q,e,c){const model=c.model||IADEF[c.prov],sys=iaSysEq(e);
- const hist=IA.h.filter(m=>m.txt!=null&&m.eq===e.id).slice(-10).map(m=>({role:m.r==='u'?'user':'assistant',content:m.txt}));while(hist.length&&hist[0].role!=='user')hist.shift();
- const ac=new AbortController(),tm=setTimeout(()=>ac.abort(new DOMException('La IA en línea no respondió en '+(IA_TMO/1000)+' s','TimeoutError')),IA_TMO);
- try{if(c.prov==='anthropic'){const go=async fb=>{const hd={'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};const body={model,max_tokens:4000,system:sys,messages:hist,output_config:{effort:'low'}};if(fb){hd['anthropic-beta']='server-side-fallback-2026-07-01';body.fallbacks='default'}return fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:hd,body:JSON.stringify(body),signal:ac.signal})};
-   let r=await go(true);if(r.status===400){const t=await r.clone().text();if(/fallback/i.test(t))r=await go(false)}
-   const j=await r.json().catch(()=>({}));if(!r.ok)console.error('[Copiloto IA] Claude '+model+': HTTP '+r.status,(j.error&&j.error.message)||'');if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
-   if(j.stop_reason==='refusal')return{refusal:true};
-   return{text:(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim()}}
-  const body=JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]})),generationConfig:{temperature:0.3,maxOutputTokens:8192,thinkingConfig:{thinkingBudget:0}}});
-  const bodyNT=body.replace(',"thinkingConfig":{"thinkingBudget":0}','');
-  let r,j,ms=[...new Set([IA.gm||model,model,...IAFB])];
-  const gurl=mo=>'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(mo)+':generateContent?key='+encodeURIComponent(c.key);
-  for(const mo of ms){r=await fetch(gurl(mo),{method:'POST',headers:{'content-type':'application/json'},body,signal:ac.signal});j=await r.json().catch(()=>({}));
-   if(r.status===400&&/thinking/i.test(String((j.error&&j.error.message)||''))){r=await fetch(gurl(mo),{method:'POST',headers:{'content-type':'application/json'},body:bodyNT,signal:ac.signal});j=await r.json().catch(()=>({}))}
-   if(r.status===429||r.status===503){IA.quota=Date.now();console.error('[Copiloto IA] Gemini '+mo+': '+(r.status===429?'límite de cuota (429)':'servicio saturado (503)'),j&&j.error?j.error.message:'');break}
-   if(!r.ok)console.error('[Copiloto IA] Gemini '+mo+': HTTP '+r.status,(j&&j.error&&j.error.message)||'');
-   if(r.ok){IA.gm=mo;break}const em=String((j.error&&j.error.message)||'');if(!(r.status===404||(r.status===400&&/not found|not supported|no longer|unavailable/i.test(em))))break}
-  if((r.status===429||r.status===503)&&!ms.includes(IA_LITE)){console.error('[Copiloto IA] reintento en 2 s con '+IA_LITE);await new Promise(ok=>setTimeout(ok,2000));
-   r=await fetch(gurl(IA_LITE),{method:'POST',headers:{'content-type':'application/json'},body,signal:ac.signal});j=await r.json().catch(()=>({}));
-   if(r.ok)IA.lite=Date.now();else console.error('[Copiloto IA] Gemini '+IA_LITE+': HTTP '+r.status,(j&&j.error&&j.error.message)||'')}
-  if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
-  const cd=(j.candidates||[])[0];if(!cd||cd.finishReason==='SAFETY'||(j.promptFeedback&&j.promptFeedback.blockReason))return{refusal:true};
-  return{text:((cd.content&&cd.content.parts)||[]).map(p=>p.text||'').join('').trim()}}
- finally{clearTimeout(tm)}}
+/* Ronda 19: contexto resumido e inteligente del equipo (evita sobrecarga de tokens). Las 118 tareas ya no se envían completas:
+   solo el nivel PM que nombra la pregunta (PM1…PM4, 50 h, TD/4 h, pre-uso) o, si no nombra ninguno, el nivel más urgente según el horómetro. */
+function iaLvls(q){const n=nrm(q),L=new Set();let m;const re=/\bpm ?-?([1-4])\b/g;while((m=re.exec(n)))L.add('PM'+m[1]);if(/\b50 ?h|\b50 ?horas/.test(n))L.add('50H');if(/\btd\b|diari|\b4 ?h\b|cada turno|por turno/.test(n))L.add('4H');if(/pre ?uso|pre-operac|preoperac/.test(n))L.add('PU');return[...L]}
+function iaEqBrief(e,q){q=q||'';const id=e.id,n=nrm(q),T=x=>typeof x==='string'?x.replace(/\s+/g,' ').trim():x,ln=t=>lines(t).map(a=>a.map(T));
+ let st={},v=NaN,lp=null,dm=null;try{const k=kpis('3m',id);if(isFinite(k.dm))dm=Math.round(k.dm)}catch(x){}try{st=pmState(e)}catch(x){}try{v=ic(e)}catch(x){}try{lp=lastPM(e)}catch(x){}
+ const TA=D.tareas.filter(t=>t.equipo===id),lv=iaLvls(q),urg=st.tipo||'PM1',sel=lv.length?lv:[urg];
+ const tk=t=>[t.codigo,SIS[t.sistema]||t.sistema,T(t.actividad),t.parametro?T(t.parametro):'',t.insumo?T(t.insumo):'',t.hh?t.hh+' HH':''].filter(Boolean).join(' | ');
+ const niveles={};for(const t of TA){const k=t.frecuencia||'—';niveles[k]=niveles[k]||{tareas:0,hh:0};niveles[k].tareas++;niveles[k].hh=Math.round((niveles[k].hh+(+t.hh||0))*10)/10}
+ const repA=D.repuestos.filter(r=>r.equipo===id).map(r=>{let lo=false;try{lo=stockCalc(r).rep}catch(x){}return{r,lo}});
+ const rc=({r,lo})=>[r.codigo,T(r.descripcion),r.parte?'NP '+T(r.parte):'','stock '+(r.stock??0)+' '+(r.unidad||''),lo?'BAJO MÍNIMO':'',/^s|1|true/i.test(String(r.critico||''))?'crítico':''].filter(Boolean).join(' | ');
+ const wantRep=/repuest|stock|almacen|parte|codigo|filtro|sello|kit|pieza|costo|insumo|aceite|lubric/.test(n),wantPl=/plano|circuit|esquema|diagram|hoja|electric|hidraul|cableado|valvul|bomba|sensor|fusible|rele/.test(n);
+ const pu=D.preuso.filter(p=>p.equipo===id).sort((a,b)=>String(b.fh||b.fecha).localeCompare(String(a.fh||a.fecha)))[0];
+ const ots=D.ots.filter(o=>o.equipo===id).sort((a,b)=>String(b.fechaEmision||'').localeCompare(String(a.fechaEmision||'')));
+ const otc=o=>[o.numero,o.tipo,o.estado,o.prioridad,o.fechaEmision,T(o.descFalla||o.trabajo||'').slice(0,160)].filter(Boolean).join(' | ');
+ return JSON.stringify({
+  fichaTecnica:{codigo:e.codigo,marca:e.marca,modelo:e.modelo,tipo:e.tipo,serieChasis:T(e.serieChasis),serieMotor:T(e.serieMotor),anio:e.anio,estado:e.estado||'Operativo',bloqueado:bloq(e)?T(String(bloqMotivo(e)).replace(/<[^>]+>/g,'')):false,especificaciones:ln(e.dimensiones),subsistemas:ln(e.subsistemas),fluidos:ln(e.fluidos),loto:lotoList(e),rangosInspeccion:tecList(e).map(x=>x.s+' · '+x.t+(rng(x)?' · '+rng(x):'')),notas:T(e.ficha||'').slice(0,1200)},
+  horometroActual:(e.horometro||0)+' h',usoSemanal:e.usoSemanal||null,horasPercusion:e.horPerc||null,
+  criticidad:isFinite(v)?v+' (clase '+clase(v)+')':'incompleta',
+  estadoPM:{escalera:'PM cada '+PMSTEP+' h (±'+PMTOL+' h): 250 PM1 · 500 PM2 · 750 PM1 · 1000 PM3 · … · 2000 PM4',situacion:st.venc?st.tipo+' VENCIDO en el peldaño de '+st.t+' h ('+(st.pend||1)+' peldaño(s) pendiente(s))':'próximo '+st.tipo+' a '+st.t+' h (faltan '+st.rest+' h)',ultimoPM:lp,disponibilidad3mPct:dm,acumulativo:PMINC},
+  resumenTareasPorNivel:niveles,
+  ['tareas_'+sel.join('_')+(lv.length?' (nivel pedido)':' (nivel más urgente según horómetro)')]:TA.filter(t=>sel.includes(t.frecuencia)).map(tk),
+  stockCritico:repA.filter(x=>x.lo||/^s|1|true/i.test(String(x.r.critico||''))).map(rc),
+  ...(wantRep?{catalogoRepuestos:repA.map(rc)}:{}),
+  planos:(typeof PLANOS==='undefined'?[]:PLANOS).filter(p=>p.eq===id).map(p=>wantPl?{codigo:p.cod,sistema:p.sis,titulo:p.tit,hojas:(p.hojas||[]).map(h=>h[0]+' '+h[1]+' (pág. '+h[2]+')'),componentes:(p.g||[]).map(g=>g[0]+': '+g[1])}:p.cod+' · '+p.sis+' · '+p.tit),
+  ultimoChecklist:pu?{fecha:pu.fecha,horometro:pu.horometro,operador:pu.operador,apto:pu.apto,resumen:(()=>{const rs=pu.resultados||[],c=m=>rs.filter(r=>(r.m||COND[r.r])===m).length;return rs.length+' puntos: '+c('B')+' B / '+c('M')+' M / '+c('N/A')+' N/A'})(),hallazgosMalo:(pu.resultados||[]).filter(r=>(r.m||COND[r.r])==='M').map(r=>(r.pc?'[PUNTO CRÍTICO] ':'')+r.s+' · '+r.t+(r.obs?': '+T(r.obs):''))}:'sin check-list registrado',
+  otAbiertas:ots.filter(o=>o.estado!=='Cerrada').slice(0,8).map(otc),ultimasOTCerradas:ots.filter(o=>o.estado==='Cerrada').slice(0,3).map(otc),
+  backlogPendiente:D.backlog.filter(b=>b.equipo===id&&b.estado!=='Ejecutado').slice(0,8).map(b=>[b.prioridad,b.fecha,T(b.descripcion).slice(0,160)].join(' | '))})}
+const IASINT='\n\nFORMATO (prioritario): Responde siempre de forma ejecutiva, estructurada y concisa (máximo 250-350 palabras por respuesta) usando viñetas y negritas. Si te hacen una pregunta muy general (ej. \'qué mantenimiento hacer\'), resume por niveles (TD, 50h, PM1-PM4) priorizando lo más urgente según el horómetro actual, y ofrece profundizar si lo solicitan. Las tareas detalladas que no estén en los datos se pueden pedir nombrando el nivel (PM1, PM2, PM3, PM4, 50 h o TD).';
+function iaSysEq(e,q){const nom=e.codigo+' · '+[e.marca,e.modelo].filter(Boolean).join(' ')+(e.tipo?' ('+e.tipo+')':'');
+ return 'Eres un copiloto experto en mantenimiento de maquinaria pesada. Estás asistiendo EXCLUSIVAMENTE sobre el equipo '+nom+'. Basa tu respuesta en los siguientes datos oficiales del taller para este equipo (resumen): '+iaEqBrief(e,q)+'\nComplementa la explicación con tu conocimiento técnico en línea (diagnósticos, buenas prácticas, funcionamiento), pero tienes estrictamente prohibido mencionar, cruzar o mezclar datos, códigos de repuestos o tareas de los otros equipos de la flota.\n\n'+
+  'Reglas de respuesta: responde en español claro, breve y en pasos numerados, como ingeniero de mantenimiento minero del Taller de Maquinaria Pesada CETEMIN (Perú). Los valores OEM (torques, presiones, capacidades, códigos, números de parte, intervalos) salen SOLO de los datos oficiales anteriores: si un dato no está, dilo y remite al manual del fabricante; nunca lo inventes. Cuando algo venga de tu conocimiento general, márcalo como «criterio general». Si la consulta toca un circuito, componente o falla y hay planos en los datos, indica el código del plano y la hoja o página, que se abre en «Planos y Documentación» › «Ver plano». Fecha de hoy: '+today()+'.\n'+IASYS.split('\n').slice(1).join('\n')+IASINT}
+async function iaAsk(q,e,c){const model=c.model||IADEF[c.prov],sys=iaSysEq(e,q);
+ /* historial: solo los últimos 4 mensajes de este equipo (Ronda 19) */
+ const hist=IA.h.filter(m=>m.txt!=null&&m.eq===e.id).slice(-4).map(m=>({role:m.r==='u'?'user':'assistant',content:m.txt}));while(hist.length&&hist[0].role!=='user')hist.shift();
+ const sleep=ms=>new Promise(ok=>setTimeout(ok,ms)),fail=(code,msg)=>Object.assign(new Error(msg||('Error '+code)),{code:String(code)});
+ const timed=async f=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(new DOMException('La IA en línea no respondió en '+(IA_TMO/1000)+' s','TimeoutError')),IA_TMO);try{return await f(ac.signal)}finally{clearTimeout(tm)}};
+ const isTO=err=>err&&(err.name==='AbortError'||err.name==='TimeoutError');
+ if(c.prov==='anthropic'){const go=(fb,sg)=>{const hd={'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};const body={model,max_tokens:3072,system:sys,messages:hist,output_config:{effort:'low'}};if(fb){hd['anthropic-beta']='server-side-fallback-2026-07-01';body.fallbacks='default'}return fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:hd,body:JSON.stringify(body),signal:sg})};
+  let r,j;try{({r,j}=await timed(async sg=>{let r=await go(true,sg);if(r.status===400){const t=await r.clone().text();if(/fallback/i.test(t))r=await go(false,sg)}return{r,j:await r.json().catch(()=>({}))}}))}catch(err){throw fail(isTO(err)?'TIMEOUT':'SIN RED',String(err&&err.message||err))}
+  if(!r.ok){console.error('[Copiloto IA] Claude '+model+': HTTP '+r.status,(j.error&&j.error.message)||'');throw fail(r.status,(j.error&&j.error.message)||('HTTP '+r.status))}
+  if(j.stop_reason==='refusal')return{refusal:true,code:'BLOQUEO'};
+  return{text:(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim(),model}}
+ /* Gemini: respuesta rápida (sin pensamiento interno, 3072 tokens) y cadena de respaldo de 3 modelos antes del modo local */
+ const body=JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]})),generationConfig:{temperature:0.3,maxOutputTokens:3072,thinkingConfig:{thinkingBudget:0}}});
+ const bodyNT=body.replace(',"thinkingConfig":{"thinkingBudget":0}','');
+ const gurl=mo=>'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(mo)+':generateContent?key='+encodeURIComponent(c.key);
+ const call=mo=>timed(async sg=>{const post=b=>fetch(gurl(mo),{method:'POST',headers:{'content-type':'application/json'},body:b,signal:sg});let r=await post(body),j=await r.json().catch(()=>({}));
+  if(r.status===400&&/thinking/i.test(String((j.error&&j.error.message)||''))){r=await post(bodyNT);j=await r.json().catch(()=>({}))}return{r,j}});
+ /* Ronda 20: 1.º modelo elegido → (2 s si 429/503/sin respuesta) gemini-2.5-flash → gemini-2.0-flash. Un modelo que da 404 no se repite;
+    si todos dan 404 (modelo no habilitado para la clave), se prueban al final gemini-flash-latest y gemini-3.6-flash antes del modo local. */
+ const Q=[IA.gm||model,...IA_RETRY],gone=new Set();let code='',wait=false,alt=false,fbAdded=false;
+ for(let k=0;k<Q.length;k++){const mo=Q[k];if(gone.has(mo)||(k>0&&mo===Q[k-1]&&!wait))continue;
+  if(wait){console.error('[Copiloto IA] reintento en 2 s con '+mo);await sleep(2000)}
+  let r,j;try{({r,j}=await call(mo))}catch(err){code=isTO(err)?'TIMEOUT':'SIN RED';console.error('[Copiloto IA] Gemini '+mo+': '+(code==='TIMEOUT'?'sin respuesta en '+(IA_TMO/1000)+' s':'error de red'),err);if(code==='SIN RED'&&navigator.onLine===false)break;wait=true;continue}
+  const em=String((j&&j.error&&j.error.message)||'');
+  if(r.ok){const cd=(j.candidates||[])[0];if(!cd||cd.finishReason==='SAFETY'||(j.promptFeedback&&j.promptFeedback.blockReason))return{refusal:true,code:'BLOQUEO'};
+   const text=((cd.content&&cd.content.parts)||[]).map(p=>p.text||'').join('').trim();if(!text){code='VACÍA';console.error('[Copiloto IA] Gemini '+mo+': respuesta vacía');wait=false;continue}
+   if(alt)IA.gm=mo;return{text,model:mo}}
+  code=String(r.status);console.error('[Copiloto IA] Gemini '+mo+': HTTP '+r.status,em);
+  if(r.status===404||(r.status===400&&/not found|not supported|no longer|unavailable|deprecat/i.test(em))){gone.add(mo);if(!fbAdded){Q.push(...IAFB);fbAdded=true}alt=true;wait=false;continue}
+  if(r.status===429||r.status>=500){if(r.status===429)IA.quota=Date.now();wait=true;continue}
+  break}/* 400/401/403: clave o petición inválida, otro modelo no lo resolvería */
+ throw fail(code||'SIN RED','Gemini no respondió (código '+(code||'sin red')+')')}
 const IALOC='Modo Local · Datos del Taller';
-function iaLocalAns(q,e){if(e)return{r:'a',html:iaLocal(q,e),src:IALOC+' · '+shortCod(e)};const fl=iaFleetLocal(q);return fl?{r:'a',html:fl,src:IALOC+' · flota'}:{r:'a',html:'Elija arriba el equipo sobre el que pregunta (o nómbrelo: CF01, JP01, JB02).',src:IALOC}}
+function iaLocalAns(q,e,code){const L=code?'Modo Local · Error '+code+' · Datos del Taller':IALOC;if(e)return{r:'a',html:iaLocal(q,e),src:L+' · '+shortCod(e)};const fl=iaFleetLocal(q);return fl?{r:'a',html:fl,src:IALOC+' · flota'}:{r:'a',html:'Elija arriba el equipo sobre el que pregunta (o nómbrelo: CF01, JP01, JB02).',src:IALOC}}
 /* consultas sin equipo elegido: repuestos, stock y bajo mínimo de toda la flota */
 function iaFleetLocal(q){const nq=nrm(q);if(!/repuest|stock|almacen|minimo|critico|parte|filtro|codigo|sello|cilindro|cadena|kit|pieza/.test(nq))return '';
  const PT=iaTerms(q).filter(w=>!IAPGEN.has(w)&&!IAEQW.test(w)),R=D.repuestos.map(r=>{let lo=false;try{lo=stockCalc(r).rep}catch(x){}return{r,lo,s:iaScore([r.codigo,r.descripcion,r.parte].join(' '),PT)}});
@@ -1715,9 +1751,9 @@ async function iaSend(){const ta=$('#iaq'),q=ta.value.trim();if(!q||IA.busy)retu
  if(!iaOnline()){IA.h.push({r:'a',html:iaLocal(q,e),src:IALOC+' · '+shortCod(e)});iaHead();iaDraw();return}
  IA.busy=true;iaDraw();
  try{const r=await iaAsk(q,e,c);
-  if(r.refusal||!r.text){console.error('[Copiloto IA] respuesta vacía o bloqueada por el proveedor → modo local',r);IA.h.push(iaLocalAns(q,e))}
-  else{const need=PHYS.test(nrm(q))&&!/loto/i.test(r.text);IA.h.push({r:'a',eq:e.id,html:(need?lotoBox(e,'LOTO primero'):'')+iaTxt(r.text),txt:r.text,src:'EN LÍNEA + DATOS DEL TALLER · '+shortCod(e)})}}
- catch(err){const to=err&&(err.name==='AbortError'||err.name==='TimeoutError');IA.err=to?'tiempo agotado ('+(IA_TMO/1000)+' s)':String((err&&err.message)||'sin conexión');console.error('[Copiloto IA] '+(c.prov==='anthropic'?'Claude':'Gemini')+' falló → modo local. Motivo: '+IA.err,err);IA.h.push(iaLocalAns(q,e))}
+  if(r.refusal||!r.text){console.error('[Copiloto IA] respuesta vacía o bloqueada por el proveedor → modo local',r);IA.h.push(iaLocalAns(q,e,r.code||'VACÍA'))}
+  else{const need=PHYS.test(nrm(q))&&!/loto/i.test(r.text);IA.h.push({r:'a',eq:e.id,html:(need?lotoBox(e,'LOTO primero'):'')+iaTxt(r.text),txt:r.text,src:'EN LÍNEA + DATOS DEL TALLER · '+shortCod(e)+(r.model&&r.model!==(c.model||IADEF[c.prov])?' · respaldo '+r.model:'')})}}
+ catch(err){const to=err&&(err.name==='AbortError'||err.name==='TimeoutError');const cd=(err&&err.code)||(to?'TIMEOUT':'SIN RED');IA.err=to?'tiempo agotado ('+(IA_TMO/1000)+' s)':String((err&&err.message)||'sin conexión');console.error('[Copiloto IA] '+(c.prov==='anthropic'?'Claude':'Gemini')+' falló → modo local. Código: '+cd+' · Motivo: '+IA.err,err);IA.h.push(iaLocalAns(q,e,cd))}
  finally{IA.busy=false;iaHead();iaDraw()}}
 
 document.addEventListener('keydown',ev=>{
