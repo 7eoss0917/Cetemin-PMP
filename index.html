@@ -73,6 +73,36 @@ textarea{min-height:80px}input[type=checkbox],input[type=radio]{width:22px;heigh
 .sidefoot{margin-top:auto;padding:14px;border-top:1px solid #2c3136;display:grid;gap:8px}.sidefoot .btn{width:100%}.sidefoot .row{display:flex;gap:8px}.sidefoot .row .btn{flex:1;background:#24292e;color:#e8e6e1;border-color:#3a4046}.sidefoot .mode{display:block;text-align:center}
 .wrap{margin-left:276px;min-height:100vh}
 @media(max-width:900px){#side{position:static;width:auto;border-right:0;border-bottom:4px solid var(--y)}#nav{flex-direction:row;overflow-x:auto}#nav a{flex:none;white-space:nowrap}.sidefoot{margin-top:0;grid-template-columns:1fr 1fr}.wrap{margin-left:0}}
+/* Ronda 18: vista de celular ordenada (barra superior + menú plegable) */
+.mtop{display:none}
+@media(max-width:900px){
+#side{position:sticky;top:0;z-index:15;max-height:100vh;overflow:visible;border-bottom-width:3px}
+.mtop{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;min-height:56px}
+.mtop b{font:700 22px var(--fc);color:var(--y);letter-spacing:.06em}
+.mview{flex:1;min-width:0;font:600 14px Barlow,sans-serif;color:#d6d8db;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbtn{background:#24292e;color:#f4f3ef;border:1px solid #3a4046;border-radius:8px;min-width:44px;min-height:44px;padding:0 12px;font:700 16px var(--fc);letter-spacing:.04em;cursor:pointer;white-space:nowrap}
+.mbtn:focus-visible,.mbtn:hover{border-color:var(--y);color:var(--y)}
+body:has(#side.open) #iafab{display:none}
+.mbtn[data-a="gsopen"]{font-size:24px;line-height:1;padding:0 10px}
+#side.open .mnav{background:var(--y);color:#1f2328;border-color:var(--y)}
+.brand,#side .gsbtn,#nav,.sidefoot{display:none}
+#side.open{overflow-y:auto;overscroll-behavior:contain;box-shadow:0 14px 30px rgb(0 0 0/.5)}
+#side.open #nav{display:flex;flex-direction:column;overflow:visible}
+#side.open #nav a{white-space:normal;min-height:44px}
+#side.open .sidefoot{display:grid;grid-template-columns:1fr}
+#side.open .gsbtn{display:flex;width:calc(100% - 28px);margin:10px 14px 0}
+.eqpick{padding:6px 10px 8px;gap:4px}
+.eqpick .chs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.eqpick .chs::-webkit-scrollbar{display:none}
+.eqpick button{flex:none;min-height:36px;padding:4px 12px;font-size:14px}
+.eqpick .lbl{display:none}
+#side.open .eqpick .lbl{display:block}
+.modal{padding:0}
+.sheet{width:100%;min-height:100vh;border-radius:0;padding:16px 14px 90px}
+.sheet h3{font-size:23px}
+#iapanel{width:100vw;border-left:0}
+#iafab{width:52px;height:52px;right:12px;bottom:12px;font-size:16px}
+}
 .tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));margin-bottom:16px}.tile{border-left:6px solid var(--line)}.tile.g{border-left-color:var(--grn)}.tile.r{border-left-color:var(--red)}.tile.a{border-left-color:var(--amb)}.tile .v{font:700 32px var(--fc)}.tile .l{font-size:13px;color:var(--mut);font-weight:600}
 .fleet{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}.fleet .eq{display:grid;gap:8px}.fleet .eqtop{display:flex;gap:14px;align-items:center}.fleet .acts{margin-top:4px;justify-content:flex-start}
 .ring text{font:700 24px var(--fc);fill:var(--ink)}.ring .sub{font:500 10px Barlow,sans-serif;fill:var(--mut)}
@@ -239,7 +269,7 @@ body.r-est [data-a="xl"],body.r-est [data-a="dlapp"],body.r-est [data-a="impjson
 @media print{body.pvon #side,body.pvon .wrap,body.pvon .pvbar,body.pvon #modal,#toast{display:none!important}body.pvon{background:#fff}body.pvon .pv{position:static;inset:auto;background:#fff;padding:0;overflow:visible}body.pvon .doc{padding:0;max-width:none}@page{size:A4;margin:12mm}}
 .plg{display:grid;gap:12px}.plc h3{margin:4px 0 2px;font-family:var(--fc);font-size:20px}.plh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.pla{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start}.plcod{font-size:14px}.plcod b{color:var(--amb)}.plgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:10px;align-items:start}.plgr{border:1px solid var(--line);border-radius:6px;padding:6px 10px}.plgr summary{cursor:pointer;font-weight:600}.plgr ul{margin:6px 0 2px;padding-left:18px;font-size:14px}.plhj{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.plt{font-size:13px;border:1px dashed var(--line);border-radius:6px;padding:2px 8px}.plv{margin-top:10px;border:2px solid var(--y);border-radius:8px;overflow:hidden}.plv iframe{width:100%;height:78vh;border:0;display:block;background:#fff}
 </style><script id="app-pre">new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body><div id="root">
-<aside id="side"><div class="brand"><b>CETEMIN</b><span>Mantenimiento · Taller de Maquinaria Pesada</span><small>Programa CET-TMP-PMP-001</small></div>
+<aside id="side"><div class="mtop"><b>CETEMIN</b><span class="mview" id="mview"></span><button type="button" class="mbtn" data-a="gsopen" aria-label="Buscar en todo el programa">⌕</button><button type="button" class="mbtn mnav" data-a="mnav" aria-expanded="false" aria-controls="nav">☰ Menú</button></div><div class="brand"><b>CETEMIN</b><span>Mantenimiento · Taller de Maquinaria Pesada</span><small>Programa CET-TMP-PMP-001</small></div>
 <button class="gsbtn" data-a="gsopen" aria-label="Buscar en todo el programa (Ctrl+K)"><span>⌕ Buscar en todo…</span><kbd>Ctrl K</kbd></button>
 <div class="eqpick" id="eqpick" aria-label="Equipo en uso"></div>
 <nav id="nav" aria-label="Secciones"></nav>
@@ -337,7 +367,7 @@ function nubeApply(data){const o=nubeFix(data);let mc=false;NUBE.ap=true;try{COL
 async function nubeSend(){const r=await fetch(FB_URL,{method:'PATCH',body:JSON.stringify({ceteminTmp:nubeData()})});
  let j=null;try{j=await r.json()}catch(e){}return{r,j}}
 const nubeHttp=(r,j)=>nubeFail('HTTP '+r.status,j&&j.error?String(j.error):r.statusText||'');
-const nubeNet=e=>nubeFail('sin red',(e&&e.message)||String(e));
+const nubeNet=e=>{const m=(e&&e.message)||String(e);console.error('[Firebase] detalle técnico:',m);nubeFail('sin red',/failed to fetch|networkerror|load failed|network/i.test(m)?'Sin conexión a la nube. Los cambios se guardan en este equipo y se suben solos cuando vuelva la red.':/abort|timeout/i.test(m)?'La nube tardó demasiado en responder. Se reintentará sola.':m)};
 function nubeQueue(){if(NUBE.ap||!NUBE.armed)return;nubeDirty(Date.now());if(!NUBE.ready)return;clearTimeout(NUBE.t);NUBE.t=setTimeout(nubePush,500);if(NUBE.st!=='off')nubeSet('sync')}
 async function nubePush(){NUBE.t=null;if(NUBE.busy){NUBE.t=setTimeout(nubePush,400);return}NUBE.busy=true;
  try{const{r,j}=await nubeSend();
@@ -680,7 +710,7 @@ function navCount(k){const bq=D.equipos.filter(e=>/Inoperativo|Fuera/.test(e.est
  if(k==='hoy'){const n=rol()==='est'?0:hoyPend().length;return[n,n>0&&rol()!=='est']}if(k==='horometro')return[D.horas.filter(h=>!F.eq||h.equipo===F.eq).length];if(k==='tecnica')return[D.tecnica.length];if(k==='preuso'&&rol()==='est')return[D.preuso.length];
  if(k==='inventario')return[D.equipos.length,bq>0];if(k==='criticidad')return[D.equipos.filter(e=>(CLS[clase(ic(e))]||[])[2]).length];if(k==='prioridad'){const e=prEq();return[e?prioOf(e).filter(x=>x.t>=19).length:0]}if(k==='historial')return[D.ots.filter(x=>x.estado==='Cerrada').length];
  if(k==='panel')return[bq||D.equipos.length,bq>0];if(k==='equipos')return[D.equipos.length];if(k==='plan')return[D.tareas.length];if(k==='preuso')return[D.preuso.length+D.tecnica.length];
- if(k==='ot'){const o=D.ots.filter(x=>x.estado!=='Cerrada').length,b=D.backlog.filter(x=>x.estado!=='Ejecutado').length,p1=D.backlog.some(x=>x.prioridad==='P1'&&x.estado!=='Ejecutado');return[o+b,p1]}
+ if(k==='ot'){const o=D.ots.filter(x=>x.estado!=='Cerrada').length,p1=D.ots.some(x=>x.estado!=='Cerrada'&&x.prioridad==='P1')||D.backlog.some(x=>x.prioridad==='P1'&&x.estado!=='Ejecutado');return[o,p1]}
  if(k==='seguridad')return[IPERC.length];if(k==='planos')return[PLANOS.length];if(k==='repuestos'){const lo=D.repuestos.filter(r=>stockCalc(r).rep).length;return[lo||D.repuestos.length,lo>0]}if(k==='kpis')return[D.ots.filter(x=>x.estado==='Cerrada').length];return[0]}
 function navItem(k,l,n,fx,on){const[c,al]=navCount(k);return `<a href="#${k}" class="${on?'on':''}"${on?' aria-current="page"':''}><span class="n">${n}</span><span>${fx?`<small class="fx">${fx}</small>`:''}${l}</span><span class="c${al?' al':''}" title="${al?'Requiere atención':'Registros'}">${c}</span></a>`}
 const navOn=k=>k==='horometro'?view==='ot'&&F.otTab==='horas':k==='tecnica'?view==='preuso'&&F.pu==='tec':k==='ot'&&rol()==='tec'?view==='ot':view===k;
@@ -689,7 +719,7 @@ function navHTML(){const r=rol();if(r!=='enc')return NAVR[r].map(([k,l,n,fx])=>n
 function eqPick(){const e=eqById(F.eq),n=D.equipos.length;return `<div class="chs">${D.equipos.map(x=>`<button type="button" class="${x.id===F.eq?'on':''}" data-a="seteq" data-id="${esc(x.id)}" aria-pressed="${x.id===F.eq}" title="${esc(x.codigo)} · ${esc(x.marca||'')} ${esc(x.modelo)}">${esc(shortCod(x))}</button>`).join('')}<button type="button" class="${e?'':'on'}" data-a="eqall" aria-pressed="${!e}">Los ${n}</button></div><div class="lbl">${e?`Trabajando en <b>${esc(e.codigo)}</b> · <button type="button" class="lnk" data-a="eqall">ver los ${n}</button>`:`Viendo los ${n} equipos`}</div>`}
 const EQSIN=['panel','inventario','criticidad','prioridad','seguridad'];
 function render(){const r=rol();document.body.classList.remove('r-est','r-tec','r-enc');document.body.classList.add('r-'+r);const rs=$('#rolsel');if(rs)rs.value=r;
- $('#nav').innerHTML=navHTML();const ep=$('#eqpick');if(ep)ep.innerHTML=eqPick();
+ $('#nav').innerHTML=navHTML();mTop();const ep=$('#eqpick');if(ep)ep.innerHTML=eqPick();
  nubeMode();
  if(mode==='cargando'&&!D.equipos.length){$('#app').innerHTML='<p class="muted">Cargando datos del taller…</p>';return}
  const a=document.activeElement,aid=a&&a.id,eu=eqById(F.eq);
@@ -1677,8 +1707,10 @@ const IAEQW=/^(cf01|jp01|jb02|966h?|966|rapto|resem|boome|281|b281|rb281|atlas|c
 const IAPGEN=new Set(['numer','nro','parte','codig','repue','stock','compo','pieza','oem','part','numbe','tiene','hay','cuant','dispo','almac','actua','catal','regis','cual','usa','lleva','sirve','oem.']);
 async function iaSend(){const ta=$('#iaq'),q=ta.value.trim();if(!q||IA.busy)return;
  /* equipo activo = el elegido en el selector del copiloto; si no hay ninguno, el que nombre la pregunta */
- const e=iaEq()||iaDetect(q);
- if(!e){const fl=iaOnline()?'':iaFleetLocal(q);IA.h.push({r:'u',html:esc(q),txt:q},fl?{r:'a',html:fl,src:IALOC+' · flota'}:{r:'a',html:'Elija arriba el equipo (CF01, JP01 o JB02): el copiloto responde solo con los datos de ese equipo.',src:'Copiloto'});ta.value='';iaDraw();return}
+ const cur=iaEq(),det=iaDetect(q);let e=cur||det;
+ /* si la pregunta nombra otro equipo distinto al seleccionado, cambio a ese equipo y lo aviso */
+ if(cur&&det&&det.id!==cur.id){F.eq=det.id;F.hoyRes=null;F.planEq='';e=det;render();IA.h.push({r:'a',html:`Cambié a <b>${esc(shortCod(det))}</b> porque la pregunta lo menciona (antes: ${esc(shortCod(cur))}).`,src:'Copiloto'})}
+ if(!e){const fl=iaFleetLocal(q);IA.h.push({r:'u',html:esc(q),txt:q},fl?{r:'a',html:fl,src:IALOC+' · flota'}:{r:'a',html:'Elija arriba el equipo (CF01, JP01 o JB02): el copiloto responde solo con los datos de ese equipo.',src:'Copiloto'});ta.value='';iaDraw();return}
  IA.h.push({r:'u',html:esc(q),txt:q,eq:e.id});ta.value='';const c=iaCfg();
  if(!iaOnline()){IA.h.push({r:'a',html:iaLocal(q,e),src:IALOC+' · '+shortCod(e)});iaHead();iaDraw();return}
  IA.busy=true;iaDraw();
@@ -1812,6 +1844,13 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
 document.addEventListener('change',async ev=>{const t=ev.target;
  if(t.id==='rb_pf'){for(const f of t.files){try{if(!rbAdd({d:await rbComp(f,800,90000)}))break}catch(x){toast('No se pudo procesar la imagen')}}t.value=''}
  else if(t.id==='rb_pi'){const f=t.files[0];if(f&&RB.pend>=0){try{rbAdd({d:await rbComp(f,640,70000),i:RB.pend})}catch(x){toast('No se pudo procesar la imagen')}}RB.pend=-1;t.value=''}});
+/* Ronda 18: menú plegable en celular */
+function mNav(o){const sd=$('#side'),b=document.querySelector('[data-a="mnav"]');if(!sd)return;sd.classList.toggle('open',o);if(b){b.setAttribute('aria-expanded',String(o));b.textContent=o?'✕ Cerrar':'☰ Menú'}if(o)sd.scrollTop=0}
+function mTop(){const m=$('#mview');if(!m)return;const v=VIEWS.find(x=>x[0]===view);m.textContent=view==='hoy'?'Hoy':v?v[1]:''}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a="mnav"]');if(b){mNav(!$('#side').classList.contains('open'));return}
+ if(ev.target.closest('#nav a')||ev.target.closest('#side [data-a="gsopen"],#side [data-a="dlapp"],#side [data-a="expjson"],#side [data-a="impjson"]'))mNav(false)});
+addEventListener('hashchange',()=>mNav(false));
+addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#side')&&$('#side').classList.contains('open'))mNav(false)});
 window.addEventListener('hashchange',route);boot();route();getDL();
 }
 </script></body></html>
