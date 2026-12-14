@@ -1726,15 +1726,16 @@ async function iaAsk(q,e,c){const model=c.model||IADEF[c.prov],sys=iaSysEq(e,q);
   if(j.stop_reason==='refusal')return{refusal:true,code:'BLOQUEO'};
   return{text:(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim(),model}}
  /* Gemini: respuesta rápida (sin pensamiento interno, 3072 tokens) y cadena de respaldo de 3 modelos antes del modo local */
- /* Ronda 24: thinkingBudget 0 (no en «lite»); si hay 400 → sin thinkingConfig */
- const gbody=tc=>JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]})),generationConfig:Object.assign({temperature:0.2,maxOutputTokens:1024},tc?{thinkingConfig:tc}:{})});
- const tcOf=mo=>/lite/i.test(mo)?null:{thinkingBudget:0};/* Ronda 24: los «lite» no aceptan thinkingConfig */
+ /* Ronda 25: formato universal para todos los modelos. Sin systemInstruction ni thinkingConfig: las instrucciones, los datos del equipo,
+    los últimos mensajes y la pregunta van en contents[0].parts[0].text; generationConfig solo {maxOutputTokens:1024, temperature:0.2}. */
+ const gq=hist.length?hist[hist.length-1].content:q,gprev=hist.slice(0,-1).map(m=>(m.role==='user'?'Usuario: ':'Copiloto: ')+String(m.content).slice(0,600)).join('\n');
+ const gtext=sys+(gprev?'\n\nCONVERSACIÓN PREVIA:\n'+gprev:'')+'\n\nPREGUNTA: '+gq;
+ const gbody=()=>JSON.stringify({contents:[{role:'user',parts:[{text:gtext}]}],generationConfig:{maxOutputTokens:1024,temperature:0.2}});
+ 
  /* URL exacta: https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${apiKey} (sin /v1/, sin // ni espacios) */
  const GBASE='https://generativelanguage.googleapis.com/v1beta/models',gkey=String(c.key||'').replace(/[\s"'<>]/g,'');
  const gurl=mo=>GBASE+'/'+String(mo).replace(/^models\//,'').trim()+':generateContent?key='+gkey;
- const call=mo=>timed(async sg=>{const post=b=>fetch(gurl(mo),{method:'POST',headers:{'content-type':'application/json'},body:b,signal:sg});let r=await post(gbody(tcOf(mo))),j=await r.json().catch(()=>({}));
-  /* regla general: cualquier 400 con thinkingConfig → reintento inmediato con generationConfig solo {maxOutputTokens:1024, temperature:0.2} */
-  if(r.status===400&&tcOf(mo)){console.error('[Copiloto IA] Gemini '+mo+': HTTP 400 con thinkingConfig → reintento sin thinkingConfig',(j.error&&j.error.message)||'');r=await post(gbody(null));j=await r.json().catch(()=>({}))}return{r,j}});
+ const call=mo=>timed(async sg=>{const post=b=>fetch(gurl(mo),{method:'POST',headers:{'content-type':'application/json'},body:b,signal:sg});const r=await post(gbody()),j=await r.json().catch(()=>({}));return{r,j}});
  /* si gemini-2.5-flash da 404: se consulta la lista de modelos de la clave y se usa el primero activo con generateContent (de preferencia «flash») */
  /* Ronda 23: se consulta la lista de modelos de la clave y se elige el más veloz: 1.º «flash-lite», 2.º «flash» que no sea «pro». Se guarda en localStorage (cet-ia-auto). */
  const gfind=async()=>{try{const {r,j}=await timed(async sg=>{const r=await fetch(GBASE+'?key='+gkey+'&pageSize=1000',{signal:sg});return{r,j:await r.json().catch(()=>({}))}});
