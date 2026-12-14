@@ -73,6 +73,25 @@ textarea{min-height:80px}input[type=checkbox],input[type=radio]{width:22px;heigh
 .sidefoot{margin-top:auto;padding:14px;border-top:1px solid #2c3136;display:grid;gap:8px}.sidefoot .btn{width:100%}.sidefoot .row{display:flex;gap:8px}.sidefoot .row .btn{flex:1;background:#24292e;color:#e8e6e1;border-color:#3a4046}.sidefoot .mode{display:block;text-align:center}
 .wrap{margin-left:276px;min-height:100vh}
 @media(max-width:900px){#side{position:static;width:auto;border-right:0;border-bottom:4px solid var(--y)}#nav{flex-direction:row;overflow-x:auto}#nav a{flex:none;white-space:nowrap}.sidefoot{margin-top:0;grid-template-columns:1fr 1fr}.wrap{margin-left:0}}
+/* Ronda 28: visor 3D */
+.v3dslot{margin:0 0 16px}.v3d{background:#14171a;color:#e8e6e1;border-radius:10px;border-top:4px solid var(--y);overflow:hidden}
+.v3hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px}.v3tt b{display:block;font:700 20px var(--fc);letter-spacing:.03em;color:#f4f3ef}.v3tt small{color:#a3a9b0;font-size:13px}
+.v3ctl{display:flex;flex-wrap:wrap;gap:6px}.v3ctl button,.v3ctl select,.v3eqs button{background:#24292e;color:#eceae4;border:1px solid #3a4046;border-radius:6px;min-height:38px;padding:4px 10px;font:600 14px Barlow,sans-serif;cursor:pointer}
+.v3ctl button.on,.v3ctl button[aria-pressed="true"],.v3eqs button.on{border-color:var(--y);color:var(--y)}.v3ctl button:focus-visible,.v3ctl select:focus-visible{outline:2px solid var(--y);outline-offset:1px}
+.v3eqs{display:flex;gap:6px;align-items:center;padding:0 12px 8px;font-size:13px;color:#a3a9b0}.v3eqs[hidden]{display:none}
+.v3stage{position:relative;height:clamp(280px,48vw,480px);touch-action:none;user-select:none}.v3stage canvas{display:block;width:100%;height:100%;cursor:grab}.v3stage canvas:active{cursor:grabbing}
+.v3pins{position:absolute;inset:0;pointer-events:none}
+.v3pin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:30px;height:30px;border-radius:50%;border:2px solid #fff;font:800 14px var(--fc);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;transition:opacity .2s}
+.v3pin.ok{background:#2a7a3b;box-shadow:0 0 0 4px rgb(42 122 59/.35),0 0 14px rgb(80 220 120/.7)}.v3pin.bad{background:#c0392b;box-shadow:0 0 0 4px rgb(192 57 43/.35),0 0 14px rgb(255 90 70/.8)}
+.v3pin.lt{border-color:var(--y)}.v3pin.dim{opacity:.25}.v3pin.pulse{animation:v3p 1.2s infinite}@keyframes v3p{50%{transform:translate(-50%,-50%) scale(1.25)}}
+.v3card{position:absolute;z-index:3;width:min(320px,calc(100% - 16px));background:#f8f7f3;color:#1f2328;border-radius:8px;border-left:5px solid var(--y);padding:10px 12px;font-size:13px;line-height:1.35;box-shadow:0 8px 24px rgb(0 0 0/.45);max-height:calc(100% - 16px);overflow:auto}
+.v3card[hidden]{display:none}.v3card p{margin:6px 0 0}.v3card small{display:block;color:#6b7076;font-size:11px;text-transform:uppercase;letter-spacing:.05em}.v3ch{display:flex;gap:8px;justify-content:space-between;align-items:flex-start}.v3ch b{font-size:14px}
+.v3st{white-space:nowrap;font:700 11px var(--fc);text-transform:uppercase;padding:2px 8px;border-radius:20px;color:#fff}.v3st.ok{background:#2a7a3b}.v3st.bad{background:#c0392b}.v3bad{color:#a5281b}
+.v3msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#c9ccd0;font-size:14px}.v3msg[hidden]{display:none}
+.v3hint{margin:0;padding:6px 12px 10px;font-size:12px;color:#8f959b}
+@media(max-width:600px){.v3ctl{width:100%}.v3ctl button,.v3ctl select{flex:1 1 auto;font-size:13px;padding:4px 8px}.v3stage{height:clamp(280px,78vw,420px)}}
+@media print{.v3dslot{display:none!important}}
+
 /* Ronda 18: vista de celular ordenada (barra superior + menú plegable) */
 .mtop{display:none}
 @media(max-width:900px){
@@ -680,8 +699,8 @@ function docIperc(){return `<div class="doc">${docHead('MATRIZ IPERC BASE · INT
 V.preuso=()=>rol()==='est'?`<div class="bar"><div><h2>Antes de operar</h2><div class="muted"><small>Formato 6 · check-list pre-operacional</small></div></div><a class="btn p" href="#hoy">Hacer el check-list de hoy</a></div>${preView()}`:`<div class="bar"><h2>Inspección y check-list</h2></div>
  <div class="tabs" role="tablist"><button role="tab" aria-selected="${F.pu!=='tec'}" class="${F.pu!=='tec'?'on':''}" data-a="putab" data-t="pre">1 · Check-list pre-operacional<small>Operador / estudiante en práctica</small></button><button role="tab" aria-selected="${F.pu==='tec'}" class="${F.pu==='tec'?'on':''}" data-a="putab" data-t="tec">2 · Inspección técnica<small>Mecánico / instructor</small></button></div>
  ${F.pu==='tec'?tecView():preView()}`;
-const preView=()=>`<div class="bar"><p class="muted" style="margin:0;max-width:70ch">Control diario de seguridad antes de arrancar: niveles visuales, fugas, testigos de cabina, prueba de frenos, dirección, luces / alarma y limpieza. Un ítem crítico en «Malo» deja el equipo INOPERATIVO (bloqueado) y genera alerta P1 en el backlog.</p><div class="filters">${xlBtn('pulast','','Descargar Check-list en Excel (.XLSX)')}${xlBtn('publank','','Formato en blanco en Excel (.XLSX)')}<button class="btn" data-a="pvblank">Formato en blanco</button><button class="btn p" data-a="newpu">Nuevo check-list</button></div></div>
- ${tbl(['Fecha','Equipo',['Horómetro',1],'Evaluador (operador)','Instructor','Resultado','Ítems en Malo','Acciones'],D.preuso.filter(p=>!F.eq||p.equipo===F.eq).slice().sort((a,b)=>String(b.fecha).localeCompare(a.fecha)).map(p=>`<tr><td>${esc(p.fecha)} ${esc(p.turno)}</td><td>${esc(eqName(p.equipo))}</td><td class="n">${fx(num(p.horometro),0)}</td><td>${esc(p.operador)}</td><td>${esc(p.instructor)}</td><td><span class="pill ${p.apto?'g':'r'}">${p.apto?'Apto':'Inoperativo'}</span></td><td>${esc((p.nc||[]).join('; '))}</td><td><button class="btn s" data-a="pvpu" data-id="${esc(p.id)}">Vista imprimible</button> ${xlBtn('pu',p.id)}${(()=>{const ot=D.ots.find(o=>o.puId===p.id);return ot?` <button class="btn s otok" data-a="editot" data-id="${esc(ot.id)}" title="Abrir la OT generada desde este check-list">✓ OT Generada (#${esc(ot.numero)})</button>`:(p.nc||[]).length?` <button class="btn s p" data-a="puot" data-id="${esc(p.id)}">Generar OT</button>`:''})()}</td></tr>`),'Sin inspecciones registradas.')}`;
+const preView=()=>`<div class="bar"><p class="muted" style="margin:0;max-width:70ch">Control diario de seguridad antes de arrancar: niveles visuales, fugas, testigos de cabina, prueba de frenos, dirección, luces / alarma y limpieza. Un ítem crítico en «Malo» deja el equipo INOPERATIVO (bloqueado) y genera alerta P1 en el backlog.</p><div class="filters">${xlBtn('pulast','','Descargar Check-list en Excel (.XLSX)')}${xlBtn('publank','','Formato en blanco en Excel (.XLSX)')}<button class="btn" data-a="pvblank">Formato en blanco</button><button class="btn" data-a="adjpu" data-t="pre">📎 Adjuntar check-list</button><button class="btn p" data-a="newpu">Nuevo check-list</button></div></div>
+ ${tbl(['Fecha','Equipo',['Horómetro',1],'Evaluador (operador)','Instructor','Resultado','Ítems en Malo','Acciones'],D.preuso.filter(p=>!F.eq||p.equipo===F.eq).slice().sort((a,b)=>String(b.fecha).localeCompare(a.fecha)).map(p=>`<tr><td>${esc(p.fecha)} ${esc(p.turno)}</td><td>${esc(eqName(p.equipo))}</td><td class="n">${fx(num(p.horometro),0)}</td><td>${esc(p.operador)}</td><td>${esc(p.instructor)}</td><td>${p.adjunto?adjPill(p):`<span class="pill ${p.apto?'g':'r'}">${p.apto?'Apto':'Inoperativo'}</span>`}</td><td>${esc((p.nc||[]).join('; '))}</td><td>${p.adjunto?adjBtns(p,'preuso'):`<button class="btn s" data-a="pvpu" data-id="${esc(p.id)}">Vista imprimible</button> ${xlBtn('pu',p.id)}`}${(()=>{const ot=D.ots.find(o=>o.puId===p.id);return ot?` <button class="btn s otok" data-a="editot" data-id="${esc(ot.id)}" title="Abrir la OT generada desde este check-list">✓ OT Generada (#${esc(ot.numero)})</button>`:(p.nc||[]).length?` <button class="btn s p" data-a="puot" data-id="${esc(p.id)}">Generar OT</button>`:''})()}</td></tr>`),'Sin inspecciones registradas.')}`;
 const otList=()=>{const l=D.ots.filter(o=>(!F.eq||o.equipo===F.eq)&&(F.est==='todas'||(F.est==='abiertas'?o.estado!=='Cerrada':o.estado==='Cerrada'))).sort((a,b)=>String(b.numero).localeCompare(a.numero));
  return `<div class="bar"><h2>Órdenes de trabajo</h2><div class="filters"><select id="feq" aria-label="Equipo">${eqOpts(F.eq,1)}</select><select id="fest" aria-label="Estado">${['abiertas','cerradas','todas'].map(x=>`<option${F.est===x?' selected':''}>${x}</option>`).join('')}</select><label class="f">Tarifa HH (S/)<input type="number" min="0" step="0.5" id="tarifa" value="${esc(tarifa())}" style="width:110px"></label><button class="btn p" data-a="newot">Nueva OT</button></div></div>
  ${tbl(['N.º','Equipo','Tipo','Prioridad','Programada',['Horómetro',1],['Costo (S/)',1],'Estado','Acciones'],l.map(o=>`<tr><td><b>${esc(o.numero)}</b></td><td>${esc(eqName(o.equipo))}</td><td>${esc(o.tipo)}</td><td>${esc(o.prioridad)}</td><td>${esc(o.fechaProg)}</td><td class="n">${fx(num(o.horometro),0)}</td><td class="n">${fx(otMat(o)+otMO(o),2)}</td><td><span class="pill ${o.estado==='Cerrada'?'g':o.estado==='En ejecución'?'a':'n'}">${esc(o.estado)}</span></td><td><button class="btn s" data-a="editot" data-id="${esc(o.id)}">Abrir</button> <button class="btn s" data-a="pvot" data-id="${esc(o.id)}">Vista imprimible</button> ${xlBtn('ot',o.id)}</td></tr>`),'Sin órdenes para este filtro.')}`};
@@ -872,8 +891,8 @@ function tecEval(it,v){if(!isN(v))return'';if(!isN(it.min)&&!isN(it.max))return'
 const tpill=k=>k&&TST[k]?`<span class="pill ${TST[k][0]}">${TST[k][1]}</span>`:'<span class="pill n">Sin medir</span>';
 const tecRes=o=>{const it=o.items||[];return it.some(x=>x.estado==='r')?'r':it.some(x=>x.estado==='a')?'a':it.some(x=>x.estado==='g')?'g':''};
 const TRES={g:'Conforme',a:'Requiere ajuste',r:'Requiere OT',['']:'Sin mediciones'};
-const tecView=()=>`<div class="bar"><p class="muted" style="margin:0;max-width:70ch">Diagnóstico preventivo: presiones hidráulicas, temperaturas, tensiones, torques y desgastes medidos frente al rango nominal del manual. Verde = dentro de tolerancia; ámbar = desvío hasta 10 % (ajuste); rojo = desvío mayor (OT). Los rangos de cada equipo se editan en su ficha (campo «Parámetros de inspección técnica»).</p><div class="filters">${xlBtn('teclast','','Descargar Check-list en Excel (.XLSX)')}<button class="btn" data-a="pvtecblank">Formato en blanco</button><button class="btn p" data-a="newtec">Nueva inspección técnica</button></div></div>
- ${tbl(['Fecha','Equipo',['Horómetro',1],'Evaluador (mecánico)','Instructor','Resultado','Fuera de tolerancia','Acciones'],D.tecnica.filter(p=>!F.eq||p.equipo===F.eq).slice().sort((a,b)=>String(b.fecha).localeCompare(a.fecha)).map(p=>{const r=tecRes(p),f=(p.items||[]).filter(x=>x.estado==='a'||x.estado==='r');return `<tr><td>${esc(p.fecha)}</td><td>${esc(eqName(p.equipo))}</td><td class="n">${fx(num(p.horometro),0)}</td><td>${esc(p.evaluador)}</td><td>${esc(p.instructor)}</td><td><span class="pill ${r||'n'}">${TRES[r]}</span></td><td>${esc(f.map(x=>x.t+': '+x.medido+' '+x.u).join('; '))}</td><td><button class="btn s" data-a="pvtec" data-id="${esc(p.id)}">Vista imprimible</button> ${xlBtn('tec',p.id)}${f.length?` <button class="btn s p" data-a="tecot" data-id="${esc(p.id)}">Generar OT</button>`:''}</td></tr>`}),'Sin inspecciones técnicas registradas.')}`;
+const tecView=()=>`<div class="bar"><p class="muted" style="margin:0;max-width:70ch">Diagnóstico preventivo: presiones hidráulicas, temperaturas, tensiones, torques y desgastes medidos frente al rango nominal del manual. Verde = dentro de tolerancia; ámbar = desvío hasta 10 % (ajuste); rojo = desvío mayor (OT). Los rangos de cada equipo se editan en su ficha (campo «Parámetros de inspección técnica»).</p><div class="filters">${xlBtn('teclast','','Descargar Check-list en Excel (.XLSX)')}<button class="btn" data-a="pvtecblank">Formato en blanco</button><button class="btn" data-a="adjpu" data-t="tec">📎 Adjuntar check-list</button><button class="btn p" data-a="newtec">Nueva inspección técnica</button></div></div>
+ ${tbl(['Fecha','Equipo',['Horómetro',1],'Evaluador (mecánico)','Instructor','Resultado','Fuera de tolerancia','Acciones'],D.tecnica.filter(p=>!F.eq||p.equipo===F.eq).slice().sort((a,b)=>String(b.fecha).localeCompare(a.fecha)).map(p=>{const r=tecRes(p),f=(p.items||[]).filter(x=>x.estado==='a'||x.estado==='r');return `<tr><td>${esc(p.fecha)}</td><td>${esc(eqName(p.equipo))}</td><td class="n">${fx(num(p.horometro),0)}</td><td>${esc(p.evaluador)}</td><td>${esc(p.instructor)}</td><td>${p.adjunto?adjPill(p):`<span class="pill ${r||'n'}">${TRES[r]}</span>`}</td><td>${esc(p.adjunto?f.map(x=>x.t).join('; '):f.map(x=>x.t+': '+x.medido+' '+x.u).join('; '))}</td><td>${p.adjunto?adjBtns(p,'tecnica'):`<button class="btn s" data-a="pvtec" data-id="${esc(p.id)}">Vista imprimible</button> ${xlBtn('tec',p.id)}`}${f.length?` <button class="btn s p" data-a="tecot" data-id="${esc(p.id)}">Generar OT</button>`:''}</td></tr>`}),'Sin inspecciones técnicas registradas.')}`;
 let tcL=[];
 function openTec(){cur={c:'tecnica',o:{}};openModal(`<h3>Inspección técnica · Anexo 03</h3><p class="muted">Mecánico / instructor · medición de parámetros reales frente al rango nominal del manual.</p><div class="fg"><label class="f">Equipo<select id="tc_eq" data-k="equipo">${eqOpts(defEq())}</select></label>${field(['fecha','Fecha','date'])}${field(['horometro','Horómetro diésel (h)','num'])}<label class="f" id="lbl_tp" for="f_tPerc">Horómetro percusión (h)<input id="f_tPerc" data-k="horPerc" type="number" step="any"></label>${field(['evaluador','Evaluador: mecánico / técnico'])}${field(['instructor','Instructor que supervisa'])}</div><div id="tcitems"></div><div id="tcres"></div>
  <div class="acts"><button class="btn" data-a="close">Cancelar</button><button class="btn p" data-a="savetec">Registrar inspección</button></div>`);tcItems()}
@@ -1146,6 +1165,7 @@ function guia(k){const g=GUIA[k];if(!g)return'';return `<div class="modhead"><sp
 const OI=e=>/^Operativo/.test((e&&e.estado)||'Operativo')?'O':'I';
 const areaOf=e=>e.area||e.ubicacion||'Taller de Maquinaria Pesada';
 V.inventario=()=>`<div class="bar"><h2>Ficha de inventario</h2><div class="filters">${xlBtn('inv','','Descargar en Excel (.XLSX)')}<button class="btn" data-a="pvinv">Vista imprimible</button><a class="btn" href="#planos">Planos y documentos</a><button class="btn p" data-a="new" data-c="equipos">Nuevo equipo</button></div></div>
+ <div class="v3dslot" data-eq=""></div>
  ${tbl(['Área','Código activo','N.º interno','Descripción','Marca','Modelo','N.º de serie (placa)','Estado','Observaciones','Acciones'],D.equipos.map(e=>`<tr><td>${esc(areaOf(e))}</td><td><b>${esc(e.codigo)}</b></td><td>${esc(e.nInterno)}</td><td>${esc(e.descripcion||e.tipo)}</td><td>${esc(e.marca)}</td><td>${esc(e.modelo)}</td><td>${esc(e.serieChasis)}</td><td><span class="pill ${OI(e)==='O'?'g':'r'}" title="${esc(e.estado||'Operativo')}">${OI(e)}</span></td><td>${esc(e.observaciones)}</td><td><button class="btn s" data-a="edit" data-c="equipos" data-id="${esc(e.id)}">Editar</button> <button class="btn s" data-a="pvficha" data-id="${esc(e.id)}">Ficha técnica</button></td></tr>`),'Sin equipos registrados.')}
  <p class="muted">Estado: <b>O</b> = Operativo · <b>I</b> = Inoperativo (bloqueado por check-list, en mantenimiento o fuera de servicio). La ficha técnica completa (dimensiones, fluidos, LOTO y rangos de inspección) se abre con «Ficha técnica».</p>`;
 function docInv(){return `<div class="doc">${docHead('FICHA DE INVENTARIO DE EQUIPOS','CET-TMP-PMP-F01','Fecha: '+fdate(today()))}
@@ -1362,7 +1382,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]
  else if(a==='pvot'){const o=D.ots.find(x=>x.id===id);if(o)showPreview(o.numero,docOT(o))}else if(a==='pvotcur'){const o=readOT();showPreview(o.numero,docOT(o))}
  else if(a==='pvpu'){const p=D.preuso.find(x=>x.id===id);if(p)showPreview('PreUso-'+(p.fecha||'')+'-'+(eqById(p.equipo)||{codigo:''}).codigo,docPU(p))}
  else if(a==='pvblank'){showPreview('PreUso-formato-'+((eqById(defEq())||{}).codigo||''),docPU({equipo:defEq()},true))}
- else if(a==='pvficha'){const e=eqById(id);if(e)showPreview((e.codigo||'equipo')+'-ficha-tecnica',docFicha(e))}
+ else if(a==='pvficha'){const e=eqById(id);if(e){showPreview((e.codigo||'equipo')+'-ficha-tecnica',docFicha(e));const sl=document.createElement('div');sl.className='v3dslot';sl.dataset.eq=e.id;$('#pvdoc').prepend(sl);v3Mount()}}
  else if(a==='pvclose')closePv();else if(a==='pvdl')downloadPreview();else if(a==='pvprint')window.print()});
 document.addEventListener('change',ev=>{const t=ev.target;
  if(t.id==='rolsel'){localSet('rol',t.value);F.hoyRes=null;if(!okView(view))location.hash='#hoy';else render();return}
@@ -1930,6 +1950,224 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a="mnav"
  if(ev.target.closest('#nav a')||ev.target.closest('#side [data-a="gsopen"],#side [data-a="dlapp"],#side [data-a="expjson"],#side [data-a="impjson"]'))mNav(false)});
 addEventListener('hashchange',()=>mNav(false));
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#side')&&$('#side').classList.contains('open'))mNav(false)});
+/* ===== Ronda 27: «📎 Adjuntar check-list» — inspecciones hechas en papel o Excel =====
+   Pre-operacional → D.preuso; inspección técnica → D.tecnica (las mismas colecciones de inspecciones, con etiqueta «Adjunto (Excel/PDF/Foto)»).
+   El archivo (máx. 2 MB; fotos comprimidas en canvas) va en el registro como dataURL: se guarda en este navegador y, como las fotos y firmas,
+   no se sube a Firebase para que la lectura cada 5 s siga liviana; los datos del registro (fecha, horómetro, estado, hallazgos) sí se sincronizan. */
+const ADJTAG='Adjunto (Excel/PDF/Foto)',ADJMAX=2*1024*1024,ADJEST=[['ok','Operativo (Sin hallazgos)'],['p2','Con observaciones (P2)'],['p1','Inoperativo / Crítico (P1)']];
+let ADJF=null;
+const adjKind=a=>{const n=String((a&&a.name)||'').toLowerCase(),t=String((a&&a.type)||'');return /\.(xlsx|xls)$/.test(n)||/sheet|excel/.test(t)?'xls':/\.pdf$/.test(n)||/pdf/.test(t)?'pdf':/^image\//.test(t)||/\.(jpe?g|png)$/.test(n)?'img':'otro'};
+const adjIcon=k=>({xls:'Excel',pdf:'PDF',img:'Foto'}[k]||'Archivo');
+function adjPill(p){const st=p.estadoAdj||'ok',m={ok:['g','Operativo'],p2:['a','Con observaciones (P2)'],p1:['r','Inoperativo / Crítico (P1)']}[st]||['n','—'];return `<span class="pill ${m[0]}">${esc(m[1])}</span> <span class="pill n" title="${esc(ADJTAG)}">📎 ${esc(adjIcon(adjKind(p.adjunto)))}</span>`}
+function adjBtns(p,col){const loc=typeof p.adjunto.data==='string'&&/^data:/.test(p.adjunto.data);return `<button class="btn s" data-a="adjview" data-c="${col}" data-id="${esc(p.id)}"${loc?'':' title="El archivo quedó en el dispositivo que lo adjuntó"'}>👁️ Ver / Descargar archivo</button>${rol()!=='est'?` <button class="btn s d" data-a="adjdel" data-c="${col}" data-id="${esc(p.id)}">Eliminar</button>`:''}`}
+function adjOpen(t){ADJF=null;const e=defEq(),eq=eqById(e);openModal(`<h3>📎 Adjuntar check-list</h3><p class="muted">Registre una inspección ya realizada en papel o Excel. Queda en el historial del equipo con la etiqueta «${ADJTAG}».</p>
+ <div class="fg"><label class="f">Equipo<select id="adj_eq">${eqOpts(e)}</select></label>
+ <label class="f">Tipo de inspección<select id="adj_tipo"><option value="pre"${t!=='tec'?' selected':''}>1 · Check-list pre-operacional</option><option value="tec"${t==='tec'?' selected':''}>2 · Inspección técnica</option></select></label>
+ <label class="f">Fecha de inspección<input id="adj_fecha" type="date" value="${today()}" max="${today()}"></label>
+ <label class="f">Horómetro (h)<input id="adj_hor" type="number" min="0" step="any" value="${eq?esc(num(eq.horometro)||''):''}"></label>
+ <label class="f w">Nombre del evaluador / operador<input id="adj_ev" autocomplete="name"></label>
+ <label class="f w">Estado general resultante<select id="adj_est">${ADJEST.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label>
+ <label class="f w">Resumen de observaciones o hallazgos en Malo (opcional · uno por línea)<textarea id="adj_obs" rows="4" placeholder="Ej.: Fuga de aceite en cilindro de levante&#10;Luz de retroceso no enciende"></textarea></label>
+ <label class="f w">Archivo adjunto (.xlsx, .xls, .pdf, .jpg, .png · máx. 2 MB)<input id="adj_file" type="file" accept=".xlsx,.xls,.pdf,.jpg,.jpeg,.png"></label></div>
+ <p class="muted" id="adj_msg" aria-live="polite" style="min-height:1.2em"></p>
+ <div class="acts"><button class="btn" data-a="close">Cancelar</button><button class="btn p" data-a="adjsave">Guardar en el historial</button></div>`)}
+const fileURL=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ko(r.error);r.readAsDataURL(f)});
+async function adjImg(f){const url=await fileURL(f);const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
+ const M=1600,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);let q=.75,d=c.toDataURL('image/jpeg',q);while(d.length*.75>ADJMAX&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}return d}
+/* intenta leer los hallazgos del Excel: filas con «M», «Malo», «NC» o «No conforme» */
+async function adjXls(f){const out=[];try{await loadXLSX();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+ for(const sn of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false});
+  for(const r of rows){const c=r.map(x=>String(x).trim());if(!c.some(x=>/^(m|malo|nc|no conforme|x ?m)$/i.test(x)))continue;const tx=c.filter(x=>x&&!/^(m|b|malo|bueno|nc|c|n\/?a|no conforme|conforme|x|\d+)$/i.test(x));if(tx.length)out.push(tx.slice(0,3).join(' – ').slice(0,180))}}}catch(e){console.error('[Adjunto] no se pudo leer el Excel',e)}return [...new Set(out)].slice(0,30)}
+async function adjPick(inp){const f=inp.files&&inp.files[0],msg=$('#adj_msg');ADJF=null;if(!f){msg.textContent='';return}const k=adjKind(f);
+ if(k==='otro'){inp.value='';msg.textContent='Formato no admitido: use .xlsx, .xls, .pdf, .jpg o .png.';return}
+ if(k!=='img'&&f.size>ADJMAX){inp.value='';msg.textContent=`El archivo pesa ${(f.size/1048576).toFixed(1)} MB: el máximo es 2 MB. Comprímalo o adjunte una foto.`;return}
+ msg.textContent='Procesando archivo…';
+ try{const data=k==='img'?await adjImg(f):await fileURL(f);if(data.length*.75>ADJMAX){inp.value='';msg.textContent='La imagen sigue pesando más de 2 MB después de comprimirla.';return}
+  ADJF={name:k==='img'?f.name.replace(/\.(png|jpe?g)$/i,'')+'.jpg':f.name,type:k==='img'?'image/jpeg':(f.type||''),size:Math.round(data.length*.75),orig:f.size,data};
+  let extra='';if(k==='xls'){const ob=await adjXls(f),ta=$('#adj_obs');if(ob.length&&ta&&!ta.value.trim()){ta.value=ob.join('\n');extra=` · se leyeron ${ob.length} hallazgo(s) en Malo del Excel (revíselos)`;const es=$('#adj_est');if(es&&es.value==='ok')es.value='p2'}else if(k==='xls')extra=' · no se encontraron filas marcadas en Malo en el Excel'}
+  msg.textContent=`Listo: ${f.name} (${(ADJF.size/1024).toFixed(0)} KB${k==='img'&&f.size>ADJF.size?', comprimida desde '+(f.size/1024).toFixed(0)+' KB':''})${extra}.`}
+ catch(e){console.error('[Adjunto]',e);inp.value='';msg.textContent='No se pudo leer el archivo.'}}
+async function adjSave(){const v=id=>{const el=$(id);return el?String(el.value||'').trim():''},eq=v('#adj_eq'),tipo=v('#adj_tipo')||'pre',fecha=v('#adj_fecha'),hor=v('#adj_hor'),ev=v('#adj_ev'),est=v('#adj_est')||'ok';
+ const obs=v('#adj_obs').split(/\n+/).map(x=>x.trim()).filter(Boolean),msg=$('#adj_msg'),bad=t=>{msg.textContent=t;toast(t)};
+ if(!eq)return bad('Seleccione el equipo');if(!fecha)return bad('Ingrese la fecha de inspección');if(fecha>today())return bad('La fecha no puede ser futura');if(hor==='')return bad('Ingrese el horómetro');if(!ev)return bad('Ingrese el nombre del evaluador / operador');
+ if(!ADJF)return bad('Adjunte el archivo (Excel, PDF o foto)');if(est!=='ok'&&!obs.length)return bad('Con observaciones o crítico: escriba al menos un hallazgo en Malo (uno por línea)');
+ if(tipo==='pre'&&typeof horOK==='function'&&!horOK(eq,hor))return bad('Corrija la lectura del horómetro');
+ const p1=est==='p1',L=est==='ok'?[]:obs,e=eqById(eq),base={equipo:eq,fecha,horometro:num(hor),adjunto:ADJF,etiqueta:ADJTAG,estadoAdj:est,obsAdj:obs.join('\n'),origenAdj:'Adjunto',creado:Date.now()};let sv;
+ if(tipo==='tec'){sv=await save('tecnica',{...base,evaluador:ev,instructor:'',formato:'ADJ',items:L.map(t=>({s:'Adjunto',t,estado:p1?'r':'a',medido:'',u:'',nominal:''}))})}
+ else{sv=await save('preuso',{...base,operador:ev,instructor:'',turno:'',formato:'ADJ',apto:!p1,nc:L,resultados:L.map(t=>({s:'Adjunto',t,pc:p1,ref:'',r:'NC',m:'M',obs:''}))})}
+ for(const t of L)await save('backlog',{equipo:eq,fecha,sistema:'',descripcion:(tipo==='tec'?'Inspección técnica (adjunto): ':'Check-list adjunto: ')+t,fuente:tipo==='tec'?'Inspección técnica':'Pre-uso',prioridad:p1?'P1':'P2',severidad:p1?'5':'3',hh:'',estado:'Identificado'});
+ if(e){const u={...e};let ch=false;if(num(hor)>num(e.horometro)){u.horometro=num(hor);ch=true}if(p1){u.estado='Inoperativo (bloqueado)';ch=true}if(ch)await save('equipos',u)}
+ ADJF=null;closeModal();F.pu=tipo;toast(`Check-list adjunto guardado en el historial de ${e?e.codigo:''}${L.length?' · '+L.length+' hallazgo(s) al backlog':''}${p1?' · equipo INOPERATIVO (bloqueado)':''}`);render()}
+function adjBlob(d){const m=/^data:([^;,]*)(;base64)?,(.*)$/.exec(d||'');if(!m)return null;const b=m[2]?atob(m[3]):decodeURIComponent(m[3]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:m[1]||'application/octet-stream'})}
+let ADJURL='';
+function adjView(col,id){const p=(D[col]||[]).find(x=>x.id===id);if(!p||!p.adjunto)return;const a=p.adjunto,k=adjKind(a),bl=typeof a.data==='string'&&/^data:/.test(a.data)?adjBlob(a.data):null;
+ if(!bl)return openModal(`<h3>📎 ${esc(a.name||'Archivo adjunto')}</h3><div class="alert">El archivo quedó guardado en el dispositivo que lo adjuntó (los archivos no se suben a la nube). Ábralo desde ese equipo o vuelva a adjuntarlo aquí.</div><div class="acts"><button class="btn p" data-a="close">Cerrar</button></div>`);
+ if(ADJURL)URL.revokeObjectURL(ADJURL);ADJURL=URL.createObjectURL(bl);const e=eqById(p.equipo),nm=a.name||('adjunto-'+p.fecha);
+ const head=`<h3>📎 ${esc(nm)}</h3><p class="muted">${esc(e?e.codigo:'')} · ${esc(p.fecha||'')} · ${esc(p.operador||p.evaluador||'')} · ${fx(num(p.horometro),0)} h · ${esc(ADJTAG)}</p>${p.obsAdj?`<p><b>Observaciones:</b><br>${esc(p.obsAdj).replace(/\n/g,'<br>')}</p>`:''}`;
+ const body=k==='img'?`<img src="${ADJURL}" alt="${esc(nm)}" style="max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px">`:k==='pdf'?`<iframe src="${ADJURL}" title="${esc(nm)}" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:6px"></iframe>`:`<div class="card">Archivo de Excel: descárguelo para abrirlo con su programa de hojas de cálculo.</div>`;
+ openModal(head+body+`<div class="acts"><button class="btn" data-a="close">Cerrar</button><a class="btn p" href="${ADJURL}" download="${esc(nm)}">Descargar archivo</a></div>`)}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a^="adj"]');if(!b)return;const a=b.dataset.a;
+ if(a==='adjpu'){adjOpen(b.dataset.t||F.pu)}else if(a==='adjsave'){b.disabled=true;try{await adjSave()}finally{b.disabled=false}}
+ else if(a==='adjview')adjView(b.dataset.c,b.dataset.id);
+ else if(a==='adjdel'){if(rol()==='est')return toast('Solo Técnico o Encargado pueden eliminar');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmar eliminación';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Eliminar'}},4000);return}await delRec(b.dataset.c,b.dataset.id)}});
+document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='adj_file')adjPick(ev.target);if(ev.target&&ev.target.id==='adj_eq'){const e=eqById(ev.target.value),h=$('#adj_hor');if(e&&h)h.value=num(e.horometro)||''}});
+/* ===== Ronda 28: visor 3D interactivo por equipo (Three.js r128 vía CDN) =====
+   Modelos construidos por código (geometrías simples, sin archivos externos) y animados; 6 puntos por equipo proyectados de 3D a pantalla.
+   El visor es un único elemento persistente que se mueve al hueco .v3dslot de la Ficha de Inventario o de la vista previa «Ficha técnica»,
+   para no reiniciarse con cada render; se detiene solo cuando no está en pantalla. */
+const V3={el:null,eq:'',pick:'',auto:true,loto:false,raf:0,ok:false,err:'',t0:0,last:0,drag:null,ptr:new Map(),idle:0,
+ th:.75,ph:1.12,r:11,tg:null,goal:null,pins:[],anim:null,scene:null,cam:null,ren:null,root:null,open:-1,hover:-1};
+const V3SRC=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'];
+function v3Lib(){if(window.THREE)return Promise.resolve();if(V3.libP)return V3.libP;
+ V3.libP=new Promise((ok,ko)=>{let i=0;const nx=()=>{if(i>=V3SRC.length){V3.libP=null;return ko(new Error('sin conexión'))}const s=document.createElement('script');s.src=V3SRC[i++];s.async=true;s.onload=()=>window.THREE?ok():nx();s.onerror=()=>{s.remove();nx()};document.head.appendChild(s)};nx()});return V3.libP}
+const V3K=e=>{const t=nrm([e&&e.tipo,e&&e.marca,e&&e.modelo].join(' '));return /boomer|atlas|b281|281/.test(t)?'boomer':/raptor|resemin/.test(t)?'raptor':/jumbo/.test(t)?'raptor':/cargador/.test(t)?'loader':''};
+/* sistemas: clave PUSIS para el estado, patrón para el componente OEM de la ficha y patrón del sistema del plano */
+const V3SYS={
+ loader:[['MOT','Motor diésel',['MOT','COM'],/motor/,/tren de potencia|mecan/],['HID','Sistema hidráulico y bombas',['HID'],/hidraul/,/hidraul/],['TRN','Transmisión / tren de potencia',['TRN','FRE'],/tren|transm|convert|eje/,/tren de potencia|mecan/],['REF','Sistema de refrigeración',['REF'],/refrig|enfri|radiad/,/tren de potencia|mecan/],['LOTO','Punto de bloqueo LOTO (barra de articulación e interruptor general)',['ELE','EST'],/electric|articul|bloqueo/,/electric/],['IMP','Implemento: brazo de levante y cucharón',['IMP','HID'],/cucharon|implement|levante|brazo/,/hidraul/]],
+ raptor:[['MOT','Motor diésel',['MOT','COM'],/motor diesel|motor/,/tren de potencia|mecan/],['HID','Sistema hidráulico y bombas',['HID'],/hidraul/,/hidraul/],['TRN','Transmisión / tren de potencia',['TRN','FRE'],/tren|transm|frenos/,/tren de potencia|mecan/],['REF','Sistema de enfriamiento',['REF'],/enfri|refrig|aire y agua/,/hidraul/],['LOTO','Punto de bloqueo LOTO (interruptor general / tablero eléctrico)',['ELE'],/electric|motor electrico/,/electric/],['IMP','Implemento: viga de avance y perforadora',['PER','IMP'],/perforadora|viga|brazo/,/perforac|neumat/]],
+ boomer:[['MOT','Motor diésel',['MOT','COM'],/motor diesel|motor/,/tren de potencia|mecan/],['HID','Sistema hidráulico y bombas',['HID'],/hidraul/,/hidraul/],['TRN','Transmisión / tren de rodaje',['TRN','FRE'],/tren|transm|portador|carrier|frenos/,/tren de potencia|mecan/],['REF','Sistema de enfriamiento',['REF'],/enfri|refrig|agua/,/hidraul/],['LOTO','Punto de bloqueo LOTO (interruptor general / consola)',['ELE'],/electric|consola/,/electric/],['IMP','Implemento: pluma telescópica, viga y perforadora',['PER','IMP'],/perforadora|pluma|brazo|viga/,/perforac|neumat/]]};
+function v3Build(){const d=document.createElement('div');d.className='v3d';d.id='v3d';
+ d.innerHTML=`<div class="v3hd"><div class="v3tt"><b id="v3t">Modelo 3D</b><small id="v3s"></small></div><div class="v3ctl"><button type="button" data-v3="rot" aria-pressed="true">⏯️ Auto-rotar</button><button type="button" data-v3="loto" aria-pressed="false">🔒 Ver puntos LOTO</button><button type="button" data-v3="ctr">🔄 Centrar vista</button><select id="v3sys" aria-label="Ir a un sistema"><option value="">Sistema…</option></select></div></div>
+ <div class="v3eqs" id="v3eqs" hidden></div><div class="v3stage" id="v3stage"><canvas id="v3c" aria-label="Modelo 3D del equipo: arrastre para girar"></canvas><div class="v3pins" id="v3pins"></div><div class="v3card" id="v3card" hidden></div><div class="v3msg" id="v3msg">Cargando visor 3D…</div></div>
+ <p class="v3hint">Arrastre para girar · rueda o pellizco para acercar · toque un punto para ver el sistema</p>`;
+ V3.el=d;const st=d.querySelector('#v3stage'),cv=d.querySelector('#v3c');
+ d.addEventListener('click',ev=>{const b=ev.target.closest('[data-v3]');if(b){const a=b.dataset.v3;
+   if(a==='rot'){V3.auto=!V3.auto;b.setAttribute('aria-pressed',String(V3.auto));b.classList.toggle('on',V3.auto)}
+   else if(a==='loto'){V3.loto=!V3.loto;b.setAttribute('aria-pressed',String(V3.loto));b.classList.toggle('on',V3.loto);const i=V3.pins.findIndex(p=>p.k==='LOTO');if(V3.loto&&i>=0){v3Focus(i)}else v3Card(-1);v3PinsDraw()}
+   else if(a==='ctr'){v3Home();v3Card(-1)}
+   else if(a==='eq'){V3.pick=b.dataset.id;v3Mount()}return}
+  const p=ev.target.closest('.v3pin');if(p){const i=+p.dataset.i;v3Card(V3.open===i?-1:i);return}
+  if(!ev.target.closest('.v3card'))v3Card(-1)});
+ d.addEventListener('change',ev=>{if(ev.target.id==='v3sys'){const i=V3.pins.findIndex(p=>p.k===ev.target.value);if(i>=0)v3Focus(i);else{v3Home();v3Card(-1)}}});
+ d.addEventListener('pointerover',ev=>{const p=ev.target.closest('.v3pin');if(p&&ev.pointerType==='mouse'){V3.hover=+p.dataset.i;v3Card(V3.hover,true)}});
+ d.addEventListener('pointerout',ev=>{const p=ev.target.closest('.v3pin');if(p&&ev.pointerType==='mouse'&&V3.hover===+p.dataset.i){V3.hover=-1;if(V3.open<0)v3Card(-1)}});
+ cv.addEventListener('pointerdown',ev=>{cv.setPointerCapture(ev.pointerId);V3.ptr.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});V3.idle=performance.now()+4000;V3.goal=null});
+ cv.addEventListener('pointermove',ev=>{const o=V3.ptr.get(ev.pointerId);if(!o)return;
+  if(V3.ptr.size===1){V3.th-=(ev.clientX-o.x)*.008;V3.ph=Math.min(1.5,Math.max(.25,V3.ph-(ev.clientY-o.y)*.006))}
+  else if(V3.ptr.size===2){const [a,b]=[...V3.ptr.values()],d0=Math.hypot(a.x-b.x,a.y-b.y);o.x=ev.clientX;o.y=ev.clientY;const [c,e]=[...V3.ptr.values()],d1=Math.hypot(c.x-e.x,c.y-e.y);if(d0>0)V3.r=Math.min(22,Math.max(5,V3.r*d0/d1));return}
+  o.x=ev.clientX;o.y=ev.clientY;V3.idle=performance.now()+4000});
+ const up=ev=>{V3.ptr.delete(ev.pointerId)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',ev=>{ev.preventDefault();V3.r=Math.min(22,Math.max(5,V3.r*(ev.deltaY>0?1.1:.9)));V3.goal=null},{passive:false});
+ if(window.ResizeObserver)new ResizeObserver(()=>v3Size()).observe(st);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)v3Start()});
+ return d}
+function v3Size(){if(!V3.ren||!V3.el)return;const st=V3.el.querySelector('#v3stage'),w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;V3.ren.setSize(w,h,false);V3.cam.aspect=w/h;V3.cam.updateProjectionMatrix()}
+function v3Init(){if(V3.ren)return;const T=THREE,cv=V3.el.querySelector('#v3c');
+ V3.ren=new T.WebGLRenderer({canvas:cv,antialias:true});V3.ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));V3.ren.setClearColor(0x1b1f23);
+ V3.scene=new T.Scene();V3.scene.fog=new T.Fog(0x1b1f23,22,48);V3.cam=new T.PerspectiveCamera(38,1.6,.1,200);V3.tg=new T.Vector3(0,1.3,0);
+ V3.scene.add(new T.HemisphereLight(0xfff4d6,0x30343a,.85));const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(6,10,7);V3.scene.add(dl);const dl2=new T.DirectionalLight(0x9fb3c8,.35);dl2.position.set(-7,4,-6);V3.scene.add(dl2);
+ const g=new T.Mesh(new T.CircleGeometry(14,48),new T.MeshStandardMaterial({color:0x2a2f34,roughness:1}));g.rotation.x=-Math.PI/2;V3.scene.add(g);
+ const gr=new T.GridHelper(28,28,0x4a5056,0x353a40);gr.position.y=.005;V3.scene.add(gr);v3Size()}
+/* ---------- piezas ---------- */
+function v3Mats(c){const T=THREE,M=(col,o)=>new T.MeshStandardMaterial(Object.assign({color:col,roughness:.6,metalness:.15},o||{}));
+ return{body:M(c),dark:M(0x2b2f33,{roughness:.8}),rub:M(0x141414,{roughness:.95}),steel:M(0x9aa1a8,{metalness:.6,roughness:.35}),glass:M(0x7fb3d1,{transparent:true,opacity:.45,roughness:.1}),red:M(0xc0392b),grill:M(0x111315,{roughness:.9}),chrome:M(0xd7dde2,{metalness:.8,roughness:.2})}}
+function v3Box(w,h,d,m,x,y,z,p){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);if(p)p.add(o);return o}
+function v3Cyl(r1,r2,h,m,x,y,z,p,ax){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,24),m);o.position.set(x,y,z);if(ax==='x')o.rotation.z=Math.PI/2;if(ax==='z')o.rotation.x=Math.PI/2;if(p)p.add(o);return o}
+function v3Tire(R,W,m,x,y,z,p,lugs){const T=THREE,g=new T.Group();g.position.set(x,y,z);
+ const t=new T.Mesh(new T.CylinderGeometry(R*.93,R*.93,W,32),m.rub);t.rotation.x=Math.PI/2;g.add(t);
+ const n=lugs||18;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,l=new T.Mesh(new T.BoxGeometry(R*.16,R*.12,W*.46),m.rub);l.position.set(Math.cos(a)*R*.95,Math.sin(a)*R*.95,(i%2?1:-1)*W*.22);l.rotation.z=a;g.add(l)}
+ const rim=new T.Mesh(new T.CylinderGeometry(R*.52,R*.52,W*1.02,20),m.body);rim.rotation.x=Math.PI/2;g.add(rim);
+ const hub=new T.Mesh(new T.CylinderGeometry(R*.18,R*.18,W*1.08,12),m.steel);hub.rotation.x=Math.PI/2;g.add(hub);p.add(g);return g}
+function v3Anchor(p,x,y,z){const a=new THREE.Object3D();a.position.set(x,y,z);p.add(a);return a}
+/* Cargador frontal (CF01): chasis articulado, cabina ROPS, 4 neumáticos con labrado, brazo de levante y cucharón */
+function v3Loader(){const T=THREE,m=v3Mats(0xf2b705),R=new T.Group(),rear=new T.Group(),front=new T.Group(),A={};R.add(rear);R.add(front);
+ v3Box(3.0,.55,1.5,m.body,-1.65,.95,0,rear);v3Box(2.1,1.15,1.7,m.body,-2.0,1.75,0,rear);v3Box(.35,1.2,1.55,m.grill,-3.1,1.75,0,rear);v3Box(.5,.7,1.9,m.dark,-3.3,1.1,0,rear);
+ for(let i=0;i<6;i++)v3Box(.04,.9,1.4,m.dark,-3.29,1.75-.0+0,(-.6+i*.24),rear);
+ v3Cyl(.09,.09,.7,m.dark,-1.5,2.6,.45,rear);v3Box(1.6,.08,1.8,m.dark,-2.0,2.35,0,rear);
+ const cab=new T.Group();cab.position.set(-.55,1.25,0);rear.add(cab);v3Box(1.5,.3,1.7,m.body,0,.15,0,cab);
+ for(const [x,z] of [[-.7,-.8],[.7,-.8],[-.7,.8],[.7,.8]])v3Box(.1,1.6,.1,m.dark,x,1.1,z,cab);v3Box(1.65,.12,1.85,m.body,0,1.95,0,cab);v3Box(1.35,1.35,1.55,m.glass,0,1.0,0,cab);
+ v3Box(.5,.35,.9,m.body,0,1.05,0,rear).position.set(-.05,.95,0);
+ front.position.set(0,0,0);v3Box(1.9,.6,1.3,m.body,.95,1.0,0,front);v3Box(.4,.5,.6,m.dark,0,1.0,0,front);
+ const tz=1.12;A.t=[v3Tire(.85,.62,m,-2.0,.85,tz,rear),v3Tire(.85,.62,m,-2.0,.85,-tz,rear),v3Tire(.85,.62,m,1.25,.85,tz,front),v3Tire(.85,.62,m,1.25,.85,-tz,front)];
+ for(const z of [tz,-tz])v3Box(1.1,.12,.7,m.body,1.25,1.82,z,front);for(const z of [tz,-tz])v3Box(1.1,.12,.7,m.body,-2.0,1.82,z,rear);
+ const arm=new T.Group();arm.position.set(.55,1.85,0);front.add(arm);for(const z of [.5,-.5])v3Box(2.7,.28,.18,m.body,1.3,0,z,arm).rotation.z=-.08;v3Box(.25,.25,1.1,m.body,1.2,-.05,0,arm);
+ const lc=[v3Cyl(.09,.09,1.6,m.steel,.75,1.45,.62,front),v3Cyl(.09,.09,1.6,m.steel,.75,1.45,-.62,front)];lc.forEach(c=>c.rotation.z=1.1);
+ const bk=new T.Group();bk.position.set(2.65,-.2,0);arm.add(bk);v3Box(.12,1.05,2.5,m.body,.0,.1,0,bk);v3Box(1.05,.1,2.5,m.body,.5,-.42,0,bk);for(const z of [1.2,-1.2])v3Box(1.05,1.0,.08,m.body,.48,.06,z,bk);v3Box(.12,.08,2.6,m.steel,1.04,-.44,0,bk);
+ for(let i=0;i<6;i++)v3Box(.18,.06,.12,m.steel,1.12,-.44,-1.05+i*.42,bk);
+ v3Cyl(.07,.07,1.3,m.steel,1.3,.55,0,arm,'x').rotation.z=1.3;
+ A.MOT=v3Anchor(rear,-2.0,2.4,0);A.HID=v3Anchor(front,.6,1.5,.55);A.TRN=v3Anchor(rear,-1.0,.8,.5);A.REF=v3Anchor(rear,-3.2,1.9,0);A.LOTO=v3Anchor(R,0,1.05,.7);A.IMP=v3Anchor(bk,.6,.2,0);
+ R.position.x=.3;return{root:R,anchors:A,tgt:[.6,1.3,0],r:11.5,anim:t=>{const s=Math.sin(t*.7);arm.rotation.z=.05+.42*(s*.5+.5);bk.rotation.z=-.15-.5*(Math.sin(t*.7-1.2)*.5+.5);front.rotation.y=Math.sin(t*.35)*.12;A.t.forEach(w=>w.rotation.z=-t*.4)}}}
+/* Jumbo Resemin Raptor 44-2R (JP01): carrier compacto, techo protector, brazo articulado, viga de avance y perforadora */
+function v3Raptor(){const T=THREE,m=v3Mats(0xf2b705),R=new T.Group(),A={};
+ v3Box(5.0,.75,1.7,m.body,0,.95,0,R);v3Box(1.6,.95,1.65,m.body,-1.8,1.65,0,R);v3Box(.3,.8,1.4,m.grill,-2.62,1.6,0,R);v3Box(1.2,.7,.5,m.dark,-.4,1.65,-.6,R);v3Cyl(.35,.35,.9,m.dark,-.4,1.7,.45,R,'x');
+ v3Box(.7,.55,.4,m.red,-.1,1.55,.95,R);
+ for(const [x,z] of [[-.2,-.8],[1.1,-.8],[-.2,.8],[1.1,.8]])v3Box(.09,1.5,.09,m.dark,x,2.05,z,R);v3Box(1.5,.12,1.8,m.body,.45,2.85,0,R);v3Box(.9,.6,.6,m.dark,.45,1.65,.3,R);
+ A.t=[v3Tire(.55,.45,m,-1.6,.55,.95,R,14),v3Tire(.55,.45,m,-1.6,.55,-.95,R,14),v3Tire(.55,.45,m,1.6,.55,.95,R,14),v3Tire(.55,.45,m,1.6,.55,-.95,R,14)];
+ for(const z of [.75,-.75])v3Box(.25,.6,.25,m.dark,2.3,.55,z,R);
+ const bb=new T.Group();bb.position.set(2.55,1.3,0);R.add(bb);v3Box(.45,.5,.55,m.dark,0,0,0,bb);
+ const b1=new T.Group();bb.add(b1);v3Box(2.2,.32,.36,m.body,1.1,0,0,b1);v3Cyl(.08,.08,1.6,m.steel,.8,-.28,0,b1,'x');
+ const b2=new T.Group();b2.position.set(2.2,0,0);b1.add(b2);v3Box(.35,.35,.35,m.dark,0,0,0,b2);
+ const fd=new T.Group();fd.position.set(.1,.25,0);b2.add(fd);v3Box(4.2,.18,.28,m.steel,1.4,0,0,fd);v3Box(.25,.3,.35,m.dark,3.45,0,0,fd);
+ const dr=new T.Group();fd.add(dr);v3Box(.7,.38,.36,m.body,0,.22,0,dr);v3Cyl(.05,.05,2.6,m.chrome,1.5,.22,0,dr,'x');
+ A.MOT=v3Anchor(R,-1.8,2.2,0);A.HID=v3Anchor(R,-.4,2.1,.45);A.TRN=v3Anchor(R,1.6,.7,.6);A.REF=v3Anchor(R,-2.6,1.7,0);A.LOTO=v3Anchor(R,-.1,1.55,1.0);A.IMP=v3Anchor(dr,.2,.45,0);
+ R.position.x=-1.2;return{root:R,anchors:A,tgt:[1.2,1.4,0],r:14.5,anim:t=>{bb.rotation.y=Math.sin(t*.4)*.35;b1.rotation.z=.12+Math.sin(t*.5)*.12;b2.rotation.z=-.12-Math.sin(t*.5)*.12;b2.rotation.y=Math.sin(t*.3)*.2;dr.position.x=.9+1.1*(Math.sin(t*.9)*.5+.5)}}}
+/* Jumbo Atlas Copco Boomer 281 (JB02): carrier con tren de rodaje, consola de mando, carrete de cable y pluma telescópica */
+function v3Boomer(){const T=THREE,m=v3Mats(0xffc20e),R=new T.Group(),A={},gr=v3Mats(0x6d757c).body;
+ v3Box(5.3,.7,1.75,m.body,0,.95,0,R);v3Box(1.7,1.0,1.7,m.body,-1.9,1.68,0,R);v3Box(.3,.8,1.4,m.grill,-2.78,1.65,0,R);v3Cyl(.55,.55,1.2,m.dark,-1.9,2.65,0,R,'z');v3Cyl(.6,.6,.06,m.body,-1.9,2.65,.62,R,'z');v3Cyl(.6,.6,.06,m.body,-1.9,2.65,-.62,R,'z');
+ const cs=new T.Group();cs.position.set(-.3,1.3,.55);R.add(cs);v3Box(.6,.9,.5,m.dark,0,.45,0,cs);v3Box(.62,.1,.52,m.body,0,.95,0,cs);for(let i=0;i<3;i++)v3Cyl(.03,.03,.3,m.red,-.15+i*.15,1.05,.1,cs);
+ for(const [x,z] of [[-.75,-.85],[.55,-.85],[-.75,.85],[.55,.85]])v3Box(.09,1.6,.09,m.dark,x,2.1,z,R);v3Box(1.5,.12,1.9,m.body,-.1,2.95,0,R);
+ v3Box(1.0,.55,.55,m.dark,.8,1.55,-.55,R);
+ A.t=[v3Tire(.58,.48,m,-1.75,.58,.98,R,14),v3Tire(.58,.48,m,-1.75,.58,-.98,R,14),v3Tire(.58,.48,m,1.75,.58,.98,R,14),v3Tire(.58,.48,m,1.75,.58,-.98,R,14)];
+ for(const z of [.8,-.8])v3Box(.25,.6,.25,m.dark,2.45,.55,z,R);
+ const bb=new T.Group();bb.position.set(2.7,1.35,0);R.add(bb);v3Box(.5,.55,.6,m.dark,0,0,0,bb);
+ const o=new T.Group();bb.add(o);v3Box(2.4,.4,.42,gr,1.2,0,0,o);const inn=new T.Group();o.add(inn);v3Box(2.1,.3,.32,m.steel,1.3,0,0,inn);
+ const head=new T.Group();inn.add(head);v3Box(.4,.4,.4,m.dark,2.4,0,0,head);
+ const fd=new T.Group();fd.position.set(2.5,.3,0);head.add(fd);v3Box(4.4,.2,.3,gr,1.5,0,0,fd);const dr=new T.Group();fd.add(dr);v3Box(.75,.4,.38,m.body,0,.24,0,dr);v3Cyl(.05,.05,2.8,m.chrome,1.6,.24,0,dr,'x');
+ A.MOT=v3Anchor(R,-1.9,2.2,.4);A.HID=v3Anchor(R,.8,1.85,-.55);A.TRN=v3Anchor(R,1.75,.7,.6);A.REF=v3Anchor(R,-2.75,1.7,0);A.LOTO=v3Anchor(cs,0,1.1,.1);A.IMP=v3Anchor(dr,.2,.5,0);
+ R.position.x=-1.5;return{root:R,anchors:A,tgt:[1.4,1.5,0],r:15.5,anim:t=>{bb.rotation.y=Math.sin(t*.35)*.3;o.rotation.z=.1+Math.sin(t*.45)*.1;inn.position.x=.2+.9*(Math.sin(t*.6)*.5+.5);head.rotation.z=-.1-Math.sin(t*.45)*.1;dr.position.x=.9+1.2*(Math.sin(t*.9+1)*.5+.5)}}}
+/* ---------- datos de los puntos ---------- */
+function v3PinData(e,k){const sys=V3SYS[k]||[],rows=t=>lines(t).map(a=>a.map(x=>String(x||'').trim()));
+ const sub=rows(e.subsistemas),dim=rows(e.dimensiones),pl=(typeof PLANOS==='undefined'?[]:PLANOS).filter(p=>p.eq===e.id);
+ const pu=D.preuso.filter(p=>p.equipo===e.id).sort((a,b)=>String(b.fh||b.fecha).localeCompare(String(a.fh||a.fecha)))[0];
+ const M=pu?(pu.resultados||[]).filter(r=>(r.m||COND[r.r])==='M'):[];
+ const keyOf=r=>{const f=t=>PUSIS.find(([,re])=>re.test(nrm(t||'')));return (f(r.t)||f(r.s)||f(r.obs)||[''])[0]};
+ return sys.map(([sk,name,keys,cre,pre])=>{const row=sub.find(r=>cre.test(nrm(r[0])))||dim.find(r=>cre.test(nrm(r[0])));
+  const hits=M.filter(r=>keys.includes(keyOf(r))),crit=hits.some(r=>r.pc);
+  const bad=sk==='LOTO'?bloq(e)||crit:hits.length>0;
+  return{k:sk,name,comp:row?row.slice(1).filter(Boolean).join(' · '):'Ver ficha técnica (Formato 1)',pl:pl.filter(p=>pre.test(nrm(p.sis))).map(p=>p.cod+' · '+p.tit),bad,hits:hits.map(r=>r.t+(r.obs?' – '+r.obs:'')),pu:pu?pu.fecha:'',loto:sk==='LOTO'?lotoList(e):[]}})}
+function v3SetEq(id){const e=eqById(id);V3.eq=id;V3.open=-1;const msg=V3.el.querySelector('#v3msg'),k=V3K(e);
+ V3.el.querySelector('#v3t').textContent=e?e.codigo+' · '+[e.marca,e.modelo].filter(Boolean).join(' '):'Modelo 3D';V3.el.querySelector('#v3s').textContent=e?(e.tipo||'')+(bloq(e)?' · BLOQUEADO / NO OPERAR':''):'';
+ if(V3.root){V3.scene.remove(V3.root);V3.root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});V3.root=null}
+ V3.pins=[];v3PinsDraw();v3Card(-1);
+ if(!e||!k){msg.hidden=false;msg.textContent=e?'Modelo 3D disponible para cargador frontal y jumbos de perforación.':'Sin equipo.';return}
+ const mdl=(k==='loader'?v3Loader:k==='raptor'?v3Raptor:v3Boomer)();V3.root=mdl.root;V3.anim=mdl.anim;V3.home={tgt:mdl.tgt,r:mdl.r};V3.scene.add(mdl.root);
+ const pd=v3PinData(e,k);V3.pins=pd.map(p=>({...p,a:mdl.anchors[p.k]}));
+ const sel=V3.el.querySelector('#v3sys');sel.innerHTML='<option value="">Sistema…</option>'+V3.pins.map((p,i)=>`<option value="${p.k}">${i+1}. ${esc(p.name.split(' (')[0])}</option>`).join('');
+ msg.hidden=true;v3PinsDraw();v3Home()}
+function v3Refresh(){const e=eqById(V3.eq);if(!e||!V3.pins.length)return;const pd=v3PinData(e,V3K(e));V3.pins.forEach((p,i)=>Object.assign(p,pd[i],{a:p.a}));V3.el.querySelector('#v3s').textContent=(e.tipo||'')+(bloq(e)?' · BLOQUEADO / NO OPERAR':'');v3PinsDraw();if(V3.open>=0)v3Card(V3.open)}
+function v3PinsDraw(){const w=V3.el.querySelector('#v3pins');w.innerHTML=V3.pins.map((p,i)=>`<button type="button" class="v3pin ${p.bad?'bad':'ok'}${p.k==='LOTO'?' lt':''}${V3.loto&&p.k!=='LOTO'?' dim':''}${V3.loto&&p.k==='LOTO'?' pulse':''}" data-i="${i}" aria-label="${i+1}. ${esc(p.name)}: ${p.bad?'con hallazgos':'operativo'}">${p.k==='LOTO'?'🔒':i+1}</button>`).join('')}
+function v3Card(i,hov){const c=V3.el.querySelector('#v3card');if(!hov)V3.open=i;if(i<0||!V3.pins[i]){c.hidden=true;return}const p=V3.pins[i];
+ c.innerHTML=`<div class="v3ch"><b>${i+1}. ${esc(p.name)}</b><span class="v3st ${p.bad?'bad':'ok'}">${p.bad?(p.k==='LOTO'&&bloq(eqById(V3.eq))?'Bloqueado':'Con hallazgos'):'Operativo'}</span></div>
+ <p><small>Componente OEM</small>${esc(p.comp)}</p><p><small>Plano asociado</small>${p.pl.length?p.pl.map(esc).join('<br>'):'Sin plano referenciado (ver «Planos y Documentación»)'}</p>
+ ${p.hits.length?`<p class="v3bad"><small>Hallazgos en Malo · check-list ${esc(p.pu)}</small>${p.hits.slice(0,3).map(esc).join('<br>')}</p>`:`<p><small>Último check-list</small>${p.pu?esc(p.pu)+' · sin hallazgos en este sistema':'sin registro'}</p>`}
+ ${p.loto.length?`<p><small>Pasos LOTO</small>${p.loto.slice(0,5).map((x,j)=>(j+1)+'. '+esc(x)).join('<br>')}</p>`:''}`;c.hidden=false;c.dataset.i=i;v3CardPos()}
+function v3CardPos(){const c=V3.el.querySelector('#v3card');if(c.hidden)return;const i=+c.dataset.i,b=V3.el.querySelector(`.v3pin[data-i="${i}"]`),st=V3.el.querySelector('#v3stage');if(!b)return;
+ const W=st.clientWidth,H=st.clientHeight,cw=c.offsetWidth,ch=c.offsetHeight,x=parseFloat(b.style.left)||0,y=parseFloat(b.style.top)||0;
+ if(W<520){c.style.left='8px';c.style.right='8px';c.style.top='auto';c.style.bottom='8px';return}c.style.right='auto';c.style.bottom='auto';
+ let l=x+22,t=y-ch/2;if(l+cw>W-8)l=x-22-cw;c.style.left=Math.max(8,l)+'px';c.style.top=Math.min(H-ch-8,Math.max(8,t))+'px'}
+function v3Home(){if(!V3.home)return;V3.goal={tgt:new THREE.Vector3(...V3.home.tgt),r:V3.home.r,th:.75,ph:1.12}}
+function v3Focus(i){const p=V3.pins[i];if(!p||!p.a)return;const v=new THREE.Vector3();p.a.getWorldPosition(v);V3.goal={tgt:v,r:7.5,th:V3.th,ph:1.05,follow:i};V3.idle=performance.now()+6000;v3Card(i);const s=V3.el.querySelector('#v3sys');if(s)s.value=p.k}
+function v3Frame(ts){V3.raf=0;if(!V3.el||!document.body.contains(V3.el)||document.hidden||!V3.ren)return;
+ const t=ts/1000,dt=Math.min(.05,(ts-(V3.last||ts))/1000);V3.last=ts;
+ if(V3.anim)V3.anim(t);
+ if(V3.auto&&!V3.ptr.size&&ts>V3.idle&&!V3.goal)V3.th+=dt*.25;
+ if(V3.goal){const g=V3.goal,k=Math.min(1,dt*3.5);if(g.follow!=null&&V3.pins[g.follow])V3.pins[g.follow].a.getWorldPosition(g.tgt);V3.tg.lerp(g.tgt,k);V3.r+=(g.r-V3.r)*k;V3.ph+=(g.ph-V3.ph)*k;if(g.follow==null)V3.th+=(g.th+Math.round((V3.th-g.th)/(Math.PI*2))*Math.PI*2-V3.th)*k;if(Math.abs(g.r-V3.r)<.02&&V3.tg.distanceTo(g.tgt)<.02&&g.follow==null)V3.goal=null}
+ const c=V3.cam;c.position.set(V3.tg.x+V3.r*Math.sin(V3.ph)*Math.cos(V3.th),V3.tg.y+V3.r*Math.cos(V3.ph),V3.tg.z+V3.r*Math.sin(V3.ph)*Math.sin(V3.th));c.lookAt(V3.tg);
+ V3.ren.render(V3.scene,c);
+ const st=V3.el.querySelector('#v3stage'),W=st.clientWidth,H=st.clientHeight,v=new THREE.Vector3(),bs=V3.el.querySelectorAll('.v3pin');
+ V3.pins.forEach((p,i)=>{const b=bs[i];if(!b||!p.a)return;p.a.getWorldPosition(v);v.project(c);const vis=v.z<1&&v.x>-1.1&&v.x<1.1&&v.y>-1.1&&v.y<1.1;b.style.display=vis?'':'none';b.style.left=((v.x+1)/2*W).toFixed(1)+'px';b.style.top=((1-v.y)/2*H).toFixed(1)+'px'});
+ v3CardPos();V3.raf=requestAnimationFrame(v3Frame)}
+function v3Start(){if(V3.ren&&!V3.raf&&V3.el&&document.body.contains(V3.el)){V3.last=0;V3.raf=requestAnimationFrame(v3Frame)}}
+function v3Slot(){const pv=document.getElementById('pv');if(pv&&!pv.hidden){const s=document.querySelector('#pvdoc .v3dslot');if(s)return s}return document.querySelector('#app .v3dslot')}
+function v3Mount(){const s=v3Slot();if(!s)return;if(!V3.el)v3Build();if(V3.el.parentNode!==s)s.appendChild(V3.el);
+ const chips=V3.el.querySelector('#v3eqs'),fixed=s.dataset.eq||F.eq,eqs=D.equipos.filter(x=>V3K(x));
+ chips.hidden=!!fixed||eqs.length<2;if(!chips.hidden)chips.innerHTML='<span>Ver en 3D:</span>'+eqs.map(x=>`<button type="button" data-v3="eq" data-id="${esc(x.id)}" class="${x.id===(V3.pick||eqs[0].id)?'on':''}">${esc(shortCod(x))}</button>`).join('');
+ const id=fixed||(eqById(V3.pick)?V3.pick:(eqs[0]||D.equipos[0]||{}).id);
+ v3Lib().then(()=>{v3Init();v3Size();if(id!==V3.eq||!V3.root)v3SetEq(id);else v3Refresh();v3Start()}).catch(()=>{const m=V3.el.querySelector('#v3msg');m.hidden=false;m.textContent='El visor 3D necesita conexión a internet la primera vez (librería Three.js). El resto de la ficha funciona sin conexión.'})}
+(()=>{const ob=new MutationObserver(()=>{if(v3Slot())v3Mount();else if(V3.raf){cancelAnimationFrame(V3.raf);V3.raf=0}});
+ const app=document.getElementById('app'),pv=document.getElementById('pv');if(app)ob.observe(app,{childList:true});if(pv)ob.observe(pv,{attributes:true,attributeFilter:['hidden']})})();
+
 window.addEventListener('hashchange',route);boot();route();getDL();
 }
 </script></body></html>
