@@ -280,7 +280,7 @@ body.r-est [data-a="xl"],body.r-est [data-a="dlapp"],body.r-est [data-a="impjson
 <div class="gs" id="gs" hidden=""><div class="gsbox" role="dialog" aria-modal="true" aria-label="Buscador global"><div class="gsin"><input id="gsq" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar en todo el programa: 291-5, OT, almacén, RENR8828, PM2…" aria-label="Texto a buscar"><kbd>Esc</kbd></div><div class="gsr" id="gsr" aria-live="polite"></div></div></div>
 <button id="iafab" data-a="iaopen" aria-label="Abrir copiloto de taller" title="Copiloto de taller">IA</button>
 <aside id="iapanel" hidden="" aria-label="Copiloto de taller"><div class="iahd"><h3>Copiloto de taller</h3><span class="iamode off" id="iamode">Sin conexión</span><button data-a="iacfg" title="Configurar clave de Google Gemini" aria-label="Configurar IA en línea">⚙️</button><button data-a="iaclose" title="Cerrar" aria-label="Cerrar copiloto">✕</button></div>
-<div class="iacfg" id="iacfg" hidden=""><label>Proveedor<select id="iaprov"><option value="gemini">Google · Gemini (recomendado)</option><option value="anthropic">Anthropic · Claude</option><option value="">Solo base local (sin IA en línea)</option></select></label><label>Clave API<input id="iakey" type="password" autocomplete="off" placeholder="Pegue aquí su clave de Google AI Studio"></label><label>Modelo<input id="iamodel" type="text" autocomplete="off"></label><p>La clave se guarda solo en este navegador (localStorage, <code>cet-gemini-key</code>). No está escrita en el programa, no va en «Exportar JSON», ni en la copia descargada, ni en la nube. Modelo por defecto: gemini-2.5-flash (si la clave no tiene acceso, usa gemini-flash-latest). Con Claude: claude-sonnet-5-5. El copiloto espera hasta 45 s por intento y, si Google limita la cuota (429), está saturado (503) o no responde, espera 2 s y reintenta con gemini-2.5-flash y luego con gemini-2.0-flash (si un modelo no existe para la clave, prueba gemini-flash-latest y gemini-3.6-flash). Solo si fallan los 3 responde el modo local, mostrando el código del error. Si no hay clave en este navegador, usa automáticamente la clave compartida del taller guardada en Firebase (<code>geminiKey</code>), sin copiarla aquí. Sin clave o sin internet, el copiloto responde con la base local del taller.</p><div class="row"><button class="btn p" data-a="iasave">Guardar</button><button class="btn" data-a="iadelkey">Borrar clave</button></div></div>
+<div class="iacfg" id="iacfg" hidden=""><label>Proveedor<select id="iaprov"><option value="gemini">Google · Gemini (recomendado)</option><option value="anthropic">Anthropic · Claude</option><option value="">Solo base local (sin IA en línea)</option></select></label><label>Clave API<input id="iakey" type="password" autocomplete="off" placeholder="Pegue aquí su clave de Google AI Studio"></label><label>Modelo<input id="iamodel" type="text" autocomplete="off"></label><p>La clave se guarda solo en este navegador (localStorage, <code>cet-gemini-key</code>). No está escrita en el programa, no va en «Exportar JSON», ni en la copia descargada, ni en la nube. Modelo: gemini-2.5-flash, con gemini-2.0-flash de respaldo. Con Claude: claude-sonnet-5-5. El copiloto espera hasta 45 s por intento y, si Google limita la cuota (429), está saturado (503) o no responde, espera 2 s y reintenta con gemini-2.5-flash y luego con gemini-2.0-flash (si un modelo responde 404 pasa al siguiente sin esperar). Solo si fallan los intentos responde el modo local, mostrando el código del error. Si no hay clave en este navegador, usa automáticamente la clave compartida del taller guardada en Firebase (<code>geminiKey</code>), sin copiarla aquí. Sin clave o sin internet, el copiloto responde con la base local del taller.</p><div class="row"><button class="btn p" data-a="iasave">Guardar</button><button class="btn" data-a="iadelkey">Borrar clave</button></div></div>
 <div class="iaeq" id="iaeq"></div><div class="iamsgs" id="iamsgs" aria-live="polite"></div>
 <div class="iaft"><textarea id="iaq" placeholder="Ej.: ¿qué aceite lleva el motor? ¿cómo cambio el filtro hidráulico?" aria-label="Consulta"></textarea><button class="btn p" data-a="iasend">Enviar</button></div></aside>
 <div id="toast" hidden=""></div>
@@ -1502,18 +1502,16 @@ function gsNav(x){if(x.act==='ia'){closeModal();gsClose();iaOpen();return}const 
 
 /* ===== Ronda 4: copiloto de taller (en línea opcional, respaldo local) ===== */
 const IADEF={anthropic:'claude-sonnet-5-5',gemini:'gemini-2.5-flash'};
-/* si la cuenta ya no tiene acceso a gemini-2.5-flash (404), se prueba con estos, en orden */
-const IAFB=['gemini-flash-latest','gemini-3.6-flash'];/* solo si Google responde 404 (modelo no disponible para la clave) */
 const IA_TMO=45000;/* IA en línea: hasta 45 s por intento (Ronda 19); solo si fallan los 3 modelos responde el modo local */
-const IA_LITE='gemini-2.5-flash-lite',IA_G3='gemini-3.6-flash',IA_RETRY=['gemini-2.5-flash','gemini-2.0-flash'];/* Ronda 20: respaldo pedido = gemini-2.5-flash y luego gemini-2.0-flash (flash-lite devolvía 404); IA_LITE/IA_G3 ya no se usan en la cadena *//* 3.er modelo de respaldo: gemini-2.0-flash fue retirado por Google (1-jun-2026); su reemplazo oficial es gemini-3.6-flash *//* reintento único tras 2 s si Google responde 429 (cuota) o 503 (saturado) */
+const IA_GEM='gemini-2.5-flash',IA_GEM2='gemini-2.0-flash';/* Ronda 21: únicos modelos de Gemini que usa el copiloto: gemini-2.5-flash (principal) y gemini-2.0-flash (respaldo) *//* reintento único tras 2 s si Google responde 429 (cuota) o 503 (saturado) */
 const IA={h:[],busy:false};
 const iaCfg=()=>{const gk=localGet('gemini-key',''),sp=localGet('ia-prov',''),fk=FBK.k,p=sp==='local'?'':(sp||((gk||fk)?'gemini':'')),m=localGet('ia-model',''),mk=p==='gemini'?(gk||localGet('ia-key','')):'';
- return{prov:p,fb:p==='gemini'&&!mk&&!!fk,key:p==='gemini'?(mk||fk):p?localGet('ia-key',''):'',model:p==='gemini'&&(!m||m==='gemini-2.5-flash'||m==='gemini-flash-latest')?IADEF.gemini:m}};
+ return{prov:p,fb:p==='gemini'&&!mk&&!!fk,key:p==='gemini'?(mk||fk):p?localGet('ia-key',''):'',model:p==='gemini'?IA_GEM:m}};
 const iaOnline=()=>{const c=iaCfg();return !!(c.prov&&c.key&&navigator.onLine!==false)};
 const iaEq=()=>F.eq?eqById(F.eq):(D.equipos.length===1?D.equipos[0]:null);
 /* equipo mencionado en la consulta (CF01 / 966H, JP01 / Raptor, JB02 / Boomer) */
 function iaDetect(q){const n=nrm(q),k=[['cf01',/cf01|966|cargador|cat\b|caterpillar|ryf/],['jp01',/jp01|raptor|resemin|jmc|hc ?95|montabert/],['jb02',/jb02|boomer|atlas|b281|rb ?281/]];for(const [id,re] of k)if(re.test(n)&&eqById(id))return eqById(id);return null}
-function iaHead(){const c=iaCfg(),m=$('#iamode');if(m){const on=iaOnline();m.className='iamode '+(on?'on':'off');m.textContent=on?'En línea · '+(c.prov==='gemini'?'Gemini '+(IA.gm||c.model).replace(/^gemini-/,''):'Claude'):'Modo local · datos del taller'}
+function iaHead(){const c=iaCfg(),m=$('#iamode');if(m){const on=iaOnline();m.className='iamode '+(on?'on':'off');m.textContent=on?'En línea · '+(c.prov==='gemini'?'Gemini '+c.model.replace(/^gemini-/,''):'Claude'):'Modo local · datos del taller'}
  const e=iaEq(),q=$('#iaeq');if(!q)return;
  if(!e){q.innerHTML='Elija el equipo sobre el que pregunta:<div class="iaeqs">'+D.equipos.map(x=>`<button data-a="iaeqset" data-id="${esc(x.id)}">${esc(shortCod(x))}</button>`).join('')+'</div>';return}
  const s=pmState(e);q.innerHTML=`Equipo: <b>${esc(e.codigo)}</b> · ${esc((e.marca||'')+' '+(e.modelo||''))} · ${esc(e.horometro||0)} h · ${s.venc?esc(s.tipo)+' vencido':'próximo '+esc(s.tipo)+' a '+esc(s.t)+' h'}${bloq(e)?' · <span class="no">NO OPERAR</span>':''} <div class="iaeqs">${D.equipos.length>1?D.equipos.map(x=>`<button data-a="iaeqset" data-id="${esc(x.id)}" aria-pressed="${x.id===e.id}" style="${x.id===e.id?'border-color:var(--y);color:var(--y)':''}">${esc(shortCod(x))}</button>`).join(''):''}</div>`}
@@ -1713,18 +1711,17 @@ async function iaAsk(q,e,c){const model=c.model||IADEF[c.prov],sys=iaSysEq(e,q);
  const gurl=mo=>'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(mo)+':generateContent?key='+encodeURIComponent(c.key);
  const call=mo=>timed(async sg=>{const post=b=>fetch(gurl(mo),{method:'POST',headers:{'content-type':'application/json'},body:b,signal:sg});let r=await post(body),j=await r.json().catch(()=>({}));
   if(r.status===400&&/thinking/i.test(String((j.error&&j.error.message)||''))){r=await post(bodyNT);j=await r.json().catch(()=>({}))}return{r,j}});
- /* Ronda 20: 1.º modelo elegido → (2 s si 429/503/sin respuesta) gemini-2.5-flash → gemini-2.0-flash. Un modelo que da 404 no se repite;
-    si todos dan 404 (modelo no habilitado para la clave), se prueban al final gemini-flash-latest y gemini-3.6-flash antes del modo local. */
- const Q=[IA.gm||model,...IA_RETRY],gone=new Set();let code='',wait=false,alt=false,fbAdded=false;
+ /* Ronda 21: gemini-2.5-flash → (2 s si 429/503/sin respuesta) gemini-2.5-flash → gemini-2.0-flash → modo local. Un modelo que da 404 no se repite. */
+ const Q=[IA_GEM,IA_GEM,IA_GEM2],gone=new Set();let code='',wait=false;
  for(let k=0;k<Q.length;k++){const mo=Q[k];if(gone.has(mo)||(k>0&&mo===Q[k-1]&&!wait))continue;
   if(wait){console.error('[Copiloto IA] reintento en 2 s con '+mo);await sleep(2000)}
   let r,j;try{({r,j}=await call(mo))}catch(err){code=isTO(err)?'TIMEOUT':'SIN RED';console.error('[Copiloto IA] Gemini '+mo+': '+(code==='TIMEOUT'?'sin respuesta en '+(IA_TMO/1000)+' s':'error de red'),err);if(code==='SIN RED'&&navigator.onLine===false)break;wait=true;continue}
   const em=String((j&&j.error&&j.error.message)||'');
   if(r.ok){const cd=(j.candidates||[])[0];if(!cd||cd.finishReason==='SAFETY'||(j.promptFeedback&&j.promptFeedback.blockReason))return{refusal:true,code:'BLOQUEO'};
    const text=((cd.content&&cd.content.parts)||[]).map(p=>p.text||'').join('').trim();if(!text){code='VACÍA';console.error('[Copiloto IA] Gemini '+mo+': respuesta vacía');wait=false;continue}
-   if(alt)IA.gm=mo;return{text,model:mo}}
+   return{text,model:mo}}
   code=String(r.status);console.error('[Copiloto IA] Gemini '+mo+': HTTP '+r.status,em);
-  if(r.status===404||(r.status===400&&/not found|not supported|no longer|unavailable|deprecat/i.test(em))){gone.add(mo);if(!fbAdded){Q.push(...IAFB);fbAdded=true}alt=true;wait=false;continue}
+  if(r.status===404||(r.status===400&&/not found|not supported|no longer|unavailable|deprecat/i.test(em))){gone.add(mo);wait=false;continue}
   if(r.status===429||r.status>=500){if(r.status===429)IA.quota=Date.now();wait=true;continue}
   break}/* 400/401/403: clave o petición inválida, otro modelo no lo resolvería */
  throw fail(code||'SIN RED','Gemini no respondió (código '+(code||'sin red')+')')}
