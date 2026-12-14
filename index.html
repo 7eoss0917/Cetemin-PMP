@@ -1697,8 +1697,17 @@ function iaEqLite(e,q){q=q||'';const id=e.id,n=nrm(q),T=x=>String(x??'').replace
  let st={};try{st=pmState(e)}catch(x){}
  const L=[];
  L.push('FICHA: '+[e.codigo,e.marca,e.modelo,e.tipo].filter(Boolean).map(T).join(' · ')+(e.serieChasis?' · serie '+cut(e.serieChasis,40):'')+' · estado '+(e.estado||'Operativo')+(bloq(e)?' · BLOQUEADO / NO OPERAR: '+cut(String(bloqMotivo(e)).replace(/<[^>]+>/g,''),120):''));
- const sp=lines(e.dimensiones).slice(0,8).map(a=>a.map(T).filter(Boolean).join(': ')).filter(Boolean);if(sp.length)L.push('DATOS TÉCNICOS: '+cut(sp.join(' · '),600));
- const fl=lines(e.fluidos).slice(0,8).map(a=>a.map(T).filter(Boolean).join(': ')).filter(Boolean);if(fl.length)L.push('FLUIDOS: '+cut(fl.join(' · '),600));
+ /* Ronda 26: Formato 1 completo, una línea por ítem: especificaciones (neumáticos, medidas, presiones), componentes, fluidos y capacidades, rangos de inspección */
+ const rows=t=>lines(t).map(a=>a.map(T).filter(Boolean)).filter(a=>a.length).map(a=>'- '+(a.length>1?a[0]+': '+a.slice(1).join(' · '):a[0]));
+ if(e.descripcion||e.serieMotor||e.anio||e.observaciones)L.push('DATOS DE PLACA: '+[e.descripcion&&T(e.descripcion),e.serieMotor&&'motor '+T(e.serieMotor),e.anio&&'año '+e.anio,e.nInterno&&'N.º interno '+e.nInterno,e.observaciones&&'obs. '+T(e.observaciones)].filter(Boolean).join(' · '));
+ const sp=rows(e.dimensiones);if(sp.length)L.push('ESPECIFICACIONES (Ficha de Inventario, Formato 1):\n'+sp.join('\n'));
+ const cp=rows(e.subsistemas);if(cp.length)L.push('COMPONENTES PRINCIPALES:\n'+cp.join('\n'));
+ const fl=rows(e.fluidos);if(fl.length)L.push('FLUIDOS Y CAPACIDADES:\n'+fl.join('\n'));
+ let tl=[];try{tl=tecList(e)}catch(x){}if(tl.length)L.push('RANGOS DE INSPECCIÓN Y PRESIONES:\n'+tl.map(x=>'- '+T(x.s)+' · '+T(x.t)+(rng(x)?': '+rng(x):'')).join('\n'));
+ /* manuales y documentación técnica cargada (fuentes de la ficha) + planos y esquemas, una línea por documento */
+ if(e.ficha)L.push('MANUALES Y DOCUMENTACIÓN TÉCNICA:\n'+String(e.ficha).split(/\n+|(?<=\.)\s+(?=(?:Fuentes|Actualización|Manual|MOM|Plano|Check-list|Viga)\b)/).map(T).filter(Boolean).map(x=>'- '+x).join('\n'));
+ if(typeof PLANOS!=='undefined'){const P=PLANOS.filter(p=>p.eq===id),wantPl=/plano|circuit|esquema|diagram|hoja|cableado|pagina|manual/.test(n);
+  if(P.length)L.push('PLANOS, ESQUEMAS Y MANUALES (Planos y Documentación › Ver plano):\n'+P.map(p=>'- '+p.cod+' · '+p.sis+' · '+T(p.tit)+(p.fecha?' ('+p.fecha+')':'')+(wantPl&&(p.hojas||[]).length?' · hojas: '+p.hojas.map(h=>h[0]+' '+h[1]+' pág. '+h[2]).join('; '):'')+(wantPl&&(p.g||[]).length?' · componentes: '+p.g.map(g=>g[0]+': '+(Array.isArray(g[1])?g[1].join(', '):g[1])).join('; '):'')).join('\n'))}
  L.push('HORÓMETRO: '+(e.horometro||0)+' h · PM: '+(st.venc?st.tipo+' VENCIDO (peldaño '+st.t+' h)':'próximo '+st.tipo+' a '+st.t+' h, faltan '+st.rest+' h')+' · escalera cada '+PMSTEP+' h ±'+PMTOL+' (PM1 250 · PM2 500 · PM3 1000 · PM4 2000)');
  const pu=D.preuso.filter(p=>p.equipo===id).sort((a,b)=>String(b.fh||b.fecha).localeCompare(String(a.fh||a.fecha)))[0];
  if(pu){const M=(pu.resultados||[]).filter(r=>(r.m||COND[r.r])==='M');L.push('ÚLTIMO CHECK-LIST '+(pu.fecha||'')+' ('+(pu.apto===false||/no/i.test(String(pu.apto))?'NO APTO':'apto')+'), hallazgos MALO: '+(M.length?M.slice(0,10).map(r=>(r.pc?'[PC] ':'')+cut(r.t,50)+(r.obs?' – '+cut(r.obs,90):'')).join(' | ')+(M.length>10?' | (+'+(M.length-10)+' más)':''):'ninguno'))}
@@ -1706,10 +1715,10 @@ function iaEqLite(e,q){q=q||'';const id=e.id,n=nrm(q),T=x=>String(x??'').replace
  const RC=D.repuestos.filter(r=>r.equipo===id).map(r=>{let lo=false;try{lo=stockCalc(r).rep}catch(x){}return{r,lo,cr:/^s|1|true/i.test(String(r.critico||''))}}).filter(x=>x.lo||x.cr);
  L.push('REPUESTOS CRÍTICOS: '+(RC.length?RC.slice(0,10).map(({r,lo})=>r.codigo+' '+cut(r.descripcion,45)+(r.parte?' NP '+T(r.parte):'')+' stock '+(r.stock??0)+(lo?' BAJO MÍNIMO':'')).join(' | '):'ninguno'));
  const lv=iaLvls(q);if(lv.length){const TA=D.tareas.filter(t=>t.equipo===id&&lv.includes(t.frecuencia));L.push('TAREAS '+lv.join('/')+' ('+TA.length+'): '+TA.slice(0,15).map(t=>t.codigo+' '+cut(t.actividad,70)).join(' | ')+(TA.length>15?' | (+'+(TA.length-15)+' más en el Programa PMP)':''))}
- if(/plano|circuit|esquema|diagram|hoja|cableado/.test(n)&&typeof PLANOS!=='undefined'){const P=PLANOS.filter(p=>p.eq===id);if(P.length)L.push('PLANOS: '+P.map(p=>p.cod+' '+p.sis).join(' | '))}
+ if(/todas las tareas|programa (pmp|completo)|plan completo|todo el (pmp|programa)/.test(n)){const TA=D.tareas.filter(t=>t.equipo===id);L.push('PROGRAMA PMP COMPLETO ('+TA.length+' tareas):\n'+TA.map(t=>'- '+t.codigo+' '+t.frecuencia+' '+cut(t.actividad,70)).join('\n'))}
  if(/repuest|parte|codigo|filtro|stock/.test(n)&&!RC.length){const R=D.repuestos.filter(r=>r.equipo===id).slice(0,12);if(R.length)L.push('REPUESTOS: '+R.map(r=>r.codigo+' '+cut(r.descripcion,40)+(r.parte?' NP '+T(r.parte):'')).join(' | '))}
- /* tope de seguridad ~1000 palabras */
- let out=L.join('\n'),w=out.split(/\s+/);if(w.length>1000)out=w.slice(0,1000).join(' ')+' …';return out}
+ /* tope de seguridad ~2500 palabras */
+ let out=L.join('\n'),w=out.split(/[ \t]+/);if(w.length>2500)out=w.slice(0,2500).join(' ')+' …';return out}
 const IADIR='Responde de forma exacta, técnica y directa en máximo 120-180 palabras (3 a 5 viñetas claras). Responde estrictamente lo que pregunta el usuario sin agregar información no solicitada, citando códigos reales del taller (OEM, planos o formato PMP) solo cuando aplique.';
 function iaSysEq(e,q){const nom=e.codigo+' · '+[e.marca,e.modelo].filter(Boolean).join(' ');
  return 'Eres copiloto de mantenimiento de maquinaria pesada del taller CETEMIN (Perú). Respondes en español solo sobre el equipo '+nom+'; no mezcles datos de otros equipos. Datos del taller:\n'+iaEqLite(e,q)+
