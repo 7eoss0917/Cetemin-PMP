@@ -280,7 +280,7 @@ body.r-est [data-a="xl"],body.r-est [data-a="dlapp"],body.r-est [data-a="impjson
 <div class="gs" id="gs" hidden=""><div class="gsbox" role="dialog" aria-modal="true" aria-label="Buscador global"><div class="gsin"><input id="gsq" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar en todo el programa: 291-5, OT, almacén, RENR8828, PM2…" aria-label="Texto a buscar"><kbd>Esc</kbd></div><div class="gsr" id="gsr" aria-live="polite"></div></div></div>
 <button id="iafab" data-a="iaopen" aria-label="Abrir copiloto de taller" title="Copiloto de taller">IA</button>
 <aside id="iapanel" hidden="" aria-label="Copiloto de taller"><div class="iahd"><h3>Copiloto de taller</h3><span class="iamode off" id="iamode">Sin conexión</span><button data-a="iacfg" title="Configurar clave de Google Gemini" aria-label="Configurar IA en línea">⚙️</button><button data-a="iaclose" title="Cerrar" aria-label="Cerrar copiloto">✕</button></div>
-<div class="iacfg" id="iacfg" hidden=""><label>Proveedor<select id="iaprov"><option value="gemini">Google · Gemini (recomendado)</option><option value="anthropic">Anthropic · Claude</option><option value="">Solo base local (sin IA en línea)</option></select></label><label>Clave API<input id="iakey" type="password" autocomplete="off" placeholder="Pegue aquí su clave de Google AI Studio"></label><label>Modelo<input id="iamodel" type="text" autocomplete="off"></label><p>La clave se guarda solo en este navegador (localStorage, <code>cet-gemini-key</code>). No está escrita en el programa, no va en «Exportar JSON», ni en la copia descargada, ni en la nube. Modelo: gemini-2.5-flash, con gemini-2.0-flash de respaldo. Con Claude: claude-sonnet-5-5. El copiloto espera hasta 45 s por intento y, si Google limita la cuota (429), está saturado (503) o no responde, espera 2 s y reintenta con gemini-2.5-flash y luego con gemini-2.0-flash (si un modelo responde 404 pasa al siguiente sin esperar). Solo si fallan los intentos responde el modo local, mostrando el código del error. Si no hay clave en este navegador, usa automáticamente la clave compartida del taller guardada en Firebase (<code>geminiKey</code>), sin copiarla aquí. Sin clave o sin internet, el copiloto responde con la base local del taller.</p><div class="row"><button class="btn p" data-a="iasave">Guardar</button><button class="btn" data-a="iadelkey">Borrar clave</button></div></div>
+<div class="iacfg" id="iacfg" hidden=""><label>Proveedor<select id="iaprov"><option value="gemini">Google · Gemini (recomendado)</option><option value="anthropic">Anthropic · Claude</option><option value="">Solo base local (sin IA en línea)</option></select></label><label>Clave API<input id="iakey" type="password" autocomplete="off" placeholder="Pegue aquí su clave de Google AI Studio"></label><label>Modelo<input id="iamodel" type="text" autocomplete="off"></label><p>La clave se guarda solo en este navegador (localStorage, <code>cet-gemini-key</code>). No está escrita en el programa, no va en «Exportar JSON», ni en la copia descargada, ni en la nube. Modelo: gemini-2.5-flash, con gemini-2.0-flash de respaldo. Con Claude: claude-sonnet-5-5. En la primera consulta el copiloto lee la lista de modelos de la clave y elige el más veloz (primero «flash-lite», luego «flash» que no sea «pro»); lo recuerda en este navegador. Espera hasta 60 s por intento; si Google limita la cuota (429) o está saturado (503) espera 2 s y reintenta, y después prueba gemini-2.5-flash y gemini-2.0-flash (un 404 pasa al siguiente sin esperar). Solo si fallan los intentos responde el modo local, mostrando el código del error. Si no hay clave en este navegador, usa automáticamente la clave compartida del taller guardada en Firebase (<code>geminiKey</code>), sin copiarla aquí. Sin clave o sin internet, el copiloto responde con la base local del taller.</p><div class="row"><button class="btn p" data-a="iasave">Guardar</button><button class="btn" data-a="iadelkey">Borrar clave</button></div></div>
 <div class="iaeq" id="iaeq"></div><div class="iamsgs" id="iamsgs" aria-live="polite"></div>
 <div class="iaft"><textarea id="iaq" placeholder="Ej.: ¿qué aceite lleva el motor? ¿cómo cambio el filtro hidráulico?" aria-label="Consulta"></textarea><button class="btn p" data-a="iasend">Enviar</button></div></aside>
 <div id="toast" hidden=""></div>
@@ -1502,7 +1502,7 @@ function gsNav(x){if(x.act==='ia'){closeModal();gsClose();iaOpen();return}const 
 
 /* ===== Ronda 4: copiloto de taller (en línea opcional, respaldo local) ===== */
 const IADEF={anthropic:'claude-sonnet-5-5',gemini:'gemini-2.5-flash'};
-const IA_TMO=45000;/* IA en línea: hasta 45 s por intento (Ronda 19); solo si fallan los 3 modelos responde el modo local */
+const IA_TMO=60000;/* IA en línea: hasta 60 s por intento (Ronda 23) */
 const IA_GEM='gemini-2.5-flash',IA_GEM2='gemini-2.0-flash';/* Ronda 21: únicos modelos de Gemini que usa el copiloto: gemini-2.5-flash (principal) y gemini-2.0-flash (respaldo) *//* reintento único tras 2 s si Google responde 429 (cuota) o 503 (saturado) */
 const IA={h:[],busy:false};
 const iaCfg=()=>{const gk=localGet('gemini-key',''),sp=localGet('ia-prov',''),fk=FBK.k,p=sp==='local'?'':(sp||((gk||fk)?'gemini':'')),m=localGet('ia-model',''),mk=p==='gemini'?(gk||localGet('ia-key','')):'';
@@ -1511,7 +1511,7 @@ const iaOnline=()=>{const c=iaCfg();return !!(c.prov&&c.key&&navigator.onLine!==
 const iaEq=()=>F.eq?eqById(F.eq):(D.equipos.length===1?D.equipos[0]:null);
 /* equipo mencionado en la consulta (CF01 / 966H, JP01 / Raptor, JB02 / Boomer) */
 function iaDetect(q){const n=nrm(q),k=[['cf01',/cf01|966|cargador|cat\b|caterpillar|ryf/],['jp01',/jp01|raptor|resemin|jmc|hc ?95|montabert/],['jb02',/jb02|boomer|atlas|b281|rb ?281/]];for(const [id,re] of k)if(re.test(n)&&eqById(id))return eqById(id);return null}
-function iaHead(){const c=iaCfg(),m=$('#iamode');if(m){const on=iaOnline();m.className='iamode '+(on?'on':'off');m.textContent=on?'En línea · '+(c.prov==='gemini'?'Gemini '+c.model.replace(/^gemini-/,''):'Claude'):'Modo local · datos del taller'}
+function iaHead(){const c=iaCfg(),m=$('#iamode');if(m){const on=iaOnline();m.className='iamode '+(on?'on':'off');m.textContent=on?'En línea · '+(c.prov==='gemini'?'Gemini '+(localGet('ia-auto','')||c.model).replace(/^gemini-/,''):'Claude'):'Modo local · datos del taller'}
  const e=iaEq(),q=$('#iaeq');if(!q)return;
  if(!e){q.innerHTML='Elija el equipo sobre el que pregunta:<div class="iaeqs">'+D.equipos.map(x=>`<button data-a="iaeqset" data-id="${esc(x.id)}">${esc(shortCod(x))}</button>`).join('')+'</div>';return}
  const s=pmState(e);q.innerHTML=`Equipo: <b>${esc(e.codigo)}</b> · ${esc((e.marca||'')+' '+(e.modelo||''))} · ${esc(e.horometro||0)} h · ${s.venc?esc(s.tipo)+' vencido':'próximo '+esc(s.tipo)+' a '+esc(s.t)+' h'}${bloq(e)?' · <span class="no">NO OPERAR</span>':''} <div class="iaeqs">${D.equipos.length>1?D.equipos.map(x=>`<button data-a="iaeqset" data-id="${esc(x.id)}" aria-pressed="${x.id===e.id}" style="${x.id===e.id?'border-color:var(--y);color:var(--y)':''}">${esc(shortCod(x))}</button>`).join(''):''}</div>`}
@@ -1691,9 +1691,29 @@ function iaEqBrief(e,q){q=q||'';const id=e.id,n=nrm(q),T=x=>typeof x==='string'?
   otAbiertas:ots.filter(o=>o.estado!=='Cerrada').slice(0,8).map(otc),ultimasOTCerradas:ots.filter(o=>o.estado==='Cerrada').slice(0,3).map(otc),
   backlogPendiente:D.backlog.filter(b=>b.equipo===id&&b.estado!=='Ejecutado').slice(0,8).map(b=>[b.prioridad,b.fecha,T(b.descripcion).slice(0,160)].join(' | '))})}
 const IASINT='\n\nFORMATO (prioritario): Responde siempre de forma ejecutiva, estructurada y concisa (máximo 250-350 palabras por respuesta) usando viñetas y negritas. Si te hacen una pregunta muy general (ej. \'qué mantenimiento hacer\'), resume por niveles (TD, 50h, PM1-PM4) priorizando lo más urgente según el horómetro actual, y ofrece profundizar si lo solicitan. Las tareas detalladas que no estén en los datos se pueden pedir nombrando el nivel (PM1, PM2, PM3, PM4, 50 h o TD).';
-function iaSysEq(e,q){const nom=e.codigo+' · '+[e.marca,e.modelo].filter(Boolean).join(' ')+(e.tipo?' ('+e.tipo+')':'');
- return 'Eres un copiloto experto en mantenimiento de maquinaria pesada. Estás asistiendo EXCLUSIVAMENTE sobre el equipo '+nom+'. Basa tu respuesta en los siguientes datos oficiales del taller para este equipo (resumen): '+iaEqBrief(e,q)+'\nComplementa la explicación con tu conocimiento técnico en línea (diagnósticos, buenas prácticas, funcionamiento), pero tienes estrictamente prohibido mencionar, cruzar o mezclar datos, códigos de repuestos o tareas de los otros equipos de la flota.\n\n'+
-  'Reglas de respuesta: responde en español claro, breve y en pasos numerados, como ingeniero de mantenimiento minero del Taller de Maquinaria Pesada CETEMIN (Perú). Los valores OEM (torques, presiones, capacidades, códigos, números de parte, intervalos) salen SOLO de los datos oficiales anteriores: si un dato no está, dilo y remite al manual del fabricante; nunca lo inventes. Cuando algo venga de tu conocimiento general, márcalo como «criterio general». Si la consulta toca un circuito, componente o falla y hay planos en los datos, indica el código del plano y la hoja o página, que se abre en «Planos y Documentación» › «Ver plano». Fecha de hoy: '+today()+'.\n'+IASYS.split('\n').slice(1).join('\n')+IASINT}
+/* Ronda 23: contexto ultra-ligero (≤ ~1000 palabras): ficha resumida, horómetro/PM, hallazgos «Malo» del último check-list y repuestos críticos.
+   Solo si la pregunta lo pide se añaden, en pocas líneas, las tareas del nivel PM nombrado o los códigos de planos. */
+function iaEqLite(e,q){q=q||'';const id=e.id,n=nrm(q),T=x=>String(x??'').replace(/\s+/g,' ').trim(),cut=(x,k)=>{x=T(x);return x.length>k?x.slice(0,k-1)+'…':x};
+ let st={};try{st=pmState(e)}catch(x){}
+ const L=[];
+ L.push('FICHA: '+[e.codigo,e.marca,e.modelo,e.tipo].filter(Boolean).map(T).join(' · ')+(e.serieChasis?' · serie '+cut(e.serieChasis,40):'')+' · estado '+(e.estado||'Operativo')+(bloq(e)?' · BLOQUEADO / NO OPERAR: '+cut(String(bloqMotivo(e)).replace(/<[^>]+>/g,''),120):''));
+ const sp=lines(e.dimensiones).slice(0,8).map(a=>a.map(T).filter(Boolean).join(': ')).filter(Boolean);if(sp.length)L.push('DATOS TÉCNICOS: '+cut(sp.join(' · '),600));
+ const fl=lines(e.fluidos).slice(0,8).map(a=>a.map(T).filter(Boolean).join(': ')).filter(Boolean);if(fl.length)L.push('FLUIDOS: '+cut(fl.join(' · '),600));
+ L.push('HORÓMETRO: '+(e.horometro||0)+' h · PM: '+(st.venc?st.tipo+' VENCIDO (peldaño '+st.t+' h)':'próximo '+st.tipo+' a '+st.t+' h, faltan '+st.rest+' h')+' · escalera cada '+PMSTEP+' h ±'+PMTOL+' (PM1 250 · PM2 500 · PM3 1000 · PM4 2000)');
+ const pu=D.preuso.filter(p=>p.equipo===id).sort((a,b)=>String(b.fh||b.fecha).localeCompare(String(a.fh||a.fecha)))[0];
+ if(pu){const M=(pu.resultados||[]).filter(r=>(r.m||COND[r.r])==='M');L.push('ÚLTIMO CHECK-LIST '+(pu.fecha||'')+' ('+(pu.apto===false||/no/i.test(String(pu.apto))?'NO APTO':'apto')+'), hallazgos MALO: '+(M.length?M.slice(0,10).map(r=>(r.pc?'[PC] ':'')+cut(r.t,50)+(r.obs?' – '+cut(r.obs,90):'')).join(' | ')+(M.length>10?' | (+'+(M.length-10)+' más)':''):'ninguno'))}
+ else L.push('ÚLTIMO CHECK-LIST: sin registro');
+ const RC=D.repuestos.filter(r=>r.equipo===id).map(r=>{let lo=false;try{lo=stockCalc(r).rep}catch(x){}return{r,lo,cr:/^s|1|true/i.test(String(r.critico||''))}}).filter(x=>x.lo||x.cr);
+ L.push('REPUESTOS CRÍTICOS: '+(RC.length?RC.slice(0,10).map(({r,lo})=>r.codigo+' '+cut(r.descripcion,45)+(r.parte?' NP '+T(r.parte):'')+' stock '+(r.stock??0)+(lo?' BAJO MÍNIMO':'')).join(' | '):'ninguno'));
+ const lv=iaLvls(q);if(lv.length){const TA=D.tareas.filter(t=>t.equipo===id&&lv.includes(t.frecuencia));L.push('TAREAS '+lv.join('/')+' ('+TA.length+'): '+TA.slice(0,15).map(t=>t.codigo+' '+cut(t.actividad,70)).join(' | ')+(TA.length>15?' | (+'+(TA.length-15)+' más en el Programa PMP)':''))}
+ if(/plano|circuit|esquema|diagram|hoja|cableado/.test(n)&&typeof PLANOS!=='undefined'){const P=PLANOS.filter(p=>p.eq===id);if(P.length)L.push('PLANOS: '+P.map(p=>p.cod+' '+p.sis).join(' | '))}
+ if(/repuest|parte|codigo|filtro|stock/.test(n)&&!RC.length){const R=D.repuestos.filter(r=>r.equipo===id).slice(0,12);if(R.length)L.push('REPUESTOS: '+R.map(r=>r.codigo+' '+cut(r.descripcion,40)+(r.parte?' NP '+T(r.parte):'')).join(' | '))}
+ /* tope de seguridad ~1000 palabras */
+ let out=L.join('\n'),w=out.split(/\s+/);if(w.length>1000)out=w.slice(0,1000).join(' ')+' …';return out}
+const IADIR='Responde de forma exacta, técnica y directa en máximo 120-180 palabras (3 a 5 viñetas claras). Responde estrictamente lo que pregunta el usuario sin agregar información no solicitada, citando códigos reales del taller (OEM, planos o formato PMP) solo cuando aplique.';
+function iaSysEq(e,q){const nom=e.codigo+' · '+[e.marca,e.modelo].filter(Boolean).join(' ');
+ return 'Eres copiloto de mantenimiento de maquinaria pesada del taller CETEMIN (Perú). Respondes en español solo sobre el equipo '+nom+'; no mezcles datos de otros equipos. Datos del taller:\n'+iaEqLite(e,q)+
+  '\n\n'+IADIR+' Valores OEM solo de estos datos; si falta un dato, dilo y remite al manual. Si la pregunta implica intervenir la máquina, menciona aplicar LOTO primero. Hoy: '+today()+'.'}
 async function iaAsk(q,e,c){const model=c.model||IADEF[c.prov],sys=iaSysEq(e,q);
  /* historial: solo los últimos 4 mensajes de este equipo (Ronda 19) */
  const hist=IA.h.filter(m=>m.txt!=null&&m.eq===e.id).slice(-4).map(m=>({role:m.r==='u'?'user':'assistant',content:m.txt}));while(hist.length&&hist[0].role!=='user')hist.shift();
@@ -1706,26 +1726,28 @@ async function iaAsk(q,e,c){const model=c.model||IADEF[c.prov],sys=iaSysEq(e,q);
   if(j.stop_reason==='refusal')return{refusal:true,code:'BLOQUEO'};
   return{text:(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim(),model}}
  /* Gemini: respuesta rápida (sin pensamiento interno, 3072 tokens) y cadena de respaldo de 3 modelos antes del modo local */
- /* Ronda 22: thinkingBudget 0 en 2.x; los Gemini 3.x no permiten apagar el pensamiento: se pide el nivel mínimo */
- const gbody=tc=>JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]})),generationConfig:Object.assign({temperature:0.3,maxOutputTokens:3072},tc?{thinkingConfig:tc}:{})});
- const tcOf=mo=>/^gemini-[3-9]/.test(mo)?{thinkingLevel:'minimal'}:{thinkingBudget:0};
+ /* Ronda 23: thinkingBudget 0; si el modelo lo rechaza (400) → thinkingBudget 128 → sin thinkingConfig */
+ const gbody=tc=>JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]})),generationConfig:Object.assign({temperature:0.2,maxOutputTokens:1024},tc?{thinkingConfig:tc}:{})});
+ const tcOf=mo=>({thinkingBudget:0});
  /* URL exacta: https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${apiKey} (sin /v1/, sin // ni espacios) */
  const GBASE='https://generativelanguage.googleapis.com/v1beta/models',gkey=String(c.key||'').replace(/[\s"'<>]/g,'');
  const gurl=mo=>GBASE+'/'+String(mo).replace(/^models\//,'').trim()+':generateContent?key='+gkey;
  const call=mo=>timed(async sg=>{const post=b=>fetch(gurl(mo),{method:'POST',headers:{'content-type':'application/json'},body:b,signal:sg});let r=await post(gbody(tcOf(mo))),j=await r.json().catch(()=>({}));
-  if(r.status===400&&/thinking/i.test(String((j.error&&j.error.message)||''))){r=await post(/^gemini-[3-9]/.test(mo)?gbody({thinkingLevel:'low'}):gbody(null));j=await r.json().catch(()=>({}));
+  if(r.status===400&&/thinking/i.test(String((j.error&&j.error.message)||''))){r=await post(gbody({thinkingBudget:128}));j=await r.json().catch(()=>({}));
    if(r.status===400&&/thinking/i.test(String((j.error&&j.error.message)||''))){r=await post(gbody(null));j=await r.json().catch(()=>({}))}}return{r,j}});
  /* si gemini-2.5-flash da 404: se consulta la lista de modelos de la clave y se usa el primero activo con generateContent (de preferencia «flash») */
- const gfind=async()=>{if(IA.autoK===gkey&&IA.auto)return IA.auto;
-  try{const {r,j}=await timed(async sg=>{const r=await fetch(GBASE+'?key='+gkey+'&pageSize=1000',{signal:sg});return{r,j:await r.json().catch(()=>({}))}});
+ /* Ronda 23: se consulta la lista de modelos de la clave y se elige el más veloz: 1.º «flash-lite», 2.º «flash» que no sea «pro». Se guarda en localStorage (cet-ia-auto). */
+ const gfind=async()=>{try{const {r,j}=await timed(async sg=>{const r=await fetch(GBASE+'?key='+gkey+'&pageSize=1000',{signal:sg});return{r,j:await r.json().catch(()=>({}))}});
    if(!r.ok){console.error('[Copiloto IA] lista de modelos: HTTP '+r.status,(j.error&&j.error.message)||'');return ''}
    const M=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>String(m.name||'').replace(/^models\//,'')).filter(n=>/^gemini-/.test(n)&&!gone.has(n)&&!/embed|tts|image|audio|live|vision|aqa|learnlm|robotic|computer|native|thinking/i.test(n));
-   const pick=M.find(n=>/flash/.test(n)&&!/lite|preview|exp/.test(n))||M.find(n=>/flash/.test(n))||M[0]||'';
-   console.error('[Copiloto IA] modelos activos de la clave: '+(M.join(', ')||'ninguno')+' → uso '+(pick||'—'));if(pick){IA.auto=pick;IA.autoK=gkey}return pick}
+   const st=n=>!/preview|exp/.test(n),lite=M.filter(n=>/flash-lite/.test(n)),fl=M.filter(n=>/flash/.test(n)&&!/pro/.test(n)&&!/flash-lite/.test(n));
+   const pick=lite.find(st)||lite[0]||fl.find(st)||fl[0]||'';
+   console.error('[Copiloto IA] modelos activos de la clave: '+(M.join(', ')||'ninguno')+' → uso '+(pick||'—'));if(pick)localSet('ia-auto',pick);return pick}
   catch(err){console.error('[Copiloto IA] no se pudo leer la lista de modelos',err);return ''}};
  /* Ronda 21/22: gemini-2.5-flash → (2 s si 429/503/sin respuesta) gemini-2.5-flash → gemini-2.0-flash → modo local. Un modelo que da 404 no se repite;
     con el primer 404 se consulta la lista de modelos activos de la clave y se prueba el elegido a continuación. */
- const Q=[IA_GEM,IA_GEM,IA_GEM2],gone=new Set();let code='',wait=false;
+ const gone=new Set();let am=localGet('ia-auto','');if(!am)am=await gfind();
+ const Q=[...(am?[am,am]:[]),IA_GEM,IA_GEM,IA_GEM2];let code='',wait=false;Q.auto=0;
  for(let k=0;k<Q.length;k++){const mo=Q[k];if(gone.has(mo)||(k>0&&mo===Q[k-1]&&!wait))continue;
   if(wait){console.error('[Copiloto IA] reintento en 2 s con '+mo);await sleep(2000)}
   let r,j;try{({r,j}=await call(mo))}catch(err){code=isTO(err)?'TIMEOUT':'SIN RED';console.error('[Copiloto IA] Gemini '+mo+': '+(code==='TIMEOUT'?'sin respuesta en '+(IA_TMO/1000)+' s':'error de red'),err);if(code==='SIN RED'&&navigator.onLine===false)break;wait=true;continue}
@@ -1734,7 +1756,7 @@ async function iaAsk(q,e,c){const model=c.model||IADEF[c.prov],sys=iaSysEq(e,q);
    const text=((cd.content&&cd.content.parts)||[]).map(p=>p.text||'').join('').trim();if(!text){code='VACÍA';console.error('[Copiloto IA] Gemini '+mo+': respuesta vacía');wait=false;continue}
    return{text,model:mo}}
   code=String(r.status);console.error('[Copiloto IA] Gemini '+mo+': HTTP '+r.status,em);
-  if(r.status===404||(r.status===400&&/not found|not supported|no longer|unavailable|deprecat/i.test(em))){gone.add(mo);wait=false;if(!Q.auto){Q.auto=1;const am=await gfind();if(am&&!gone.has(am)&&!Q.slice(k+1).includes(am))Q.splice(k+1,0,am)}continue}
+  if(r.status===404||(r.status===400&&/not found|not supported|no longer|unavailable|deprecat/i.test(em))){gone.add(mo);wait=false;if(mo===am)localSet('ia-auto','');if(!Q.auto){Q.auto=1;const nm=await gfind();if(nm&&!gone.has(nm)&&!Q.slice(k+1).includes(nm)){am=nm;Q.splice(k+1,0,nm)}}continue}
   if(r.status===429||r.status>=500){if(r.status===429)IA.quota=Date.now();wait=true;continue}
   break}/* 400/401/403: clave o petición inválida, otro modelo no lo resolvería */
  throw fail(code||'SIN RED','Gemini no respondió (código '+(code||'sin red')+')')}
@@ -1762,7 +1784,7 @@ async function iaSend(){const ta=$('#iaq'),q=ta.value.trim();if(!q||IA.busy)retu
  IA.busy=true;iaDraw();
  try{const r=await iaAsk(q,e,c);
   if(r.refusal||!r.text){console.error('[Copiloto IA] respuesta vacía o bloqueada por el proveedor → modo local',r);IA.h.push(iaLocalAns(q,e,r.code||'VACÍA'))}
-  else{const need=PHYS.test(nrm(q))&&!/loto/i.test(r.text);IA.h.push({r:'a',eq:e.id,html:(need?lotoBox(e,'LOTO primero'):'')+iaTxt(r.text),txt:r.text,src:'EN LÍNEA + DATOS DEL TALLER · '+shortCod(e)+(r.model&&r.model!==(c.model||IADEF[c.prov])?' · respaldo '+r.model:'')})}}
+  else{const need=PHYS.test(nrm(q))&&!/loto/i.test(r.text);IA.h.push({r:'a',eq:e.id,html:(need?lotoBox(e,'LOTO primero'):'')+iaTxt(r.text),txt:r.text,src:'EN LÍNEA + DATOS DEL TALLER · '+shortCod(e)+(r.model?' · '+r.model:'')})}}
  catch(err){const to=err&&(err.name==='AbortError'||err.name==='TimeoutError');const cd=(err&&err.code)||(to?'TIMEOUT':'SIN RED');IA.err=to?'tiempo agotado ('+(IA_TMO/1000)+' s)':String((err&&err.message)||'sin conexión');console.error('[Copiloto IA] '+(c.prov==='anthropic'?'Claude':'Gemini')+' falló → modo local. Código: '+cd+' · Motivo: '+IA.err,err);IA.h.push(iaLocalAns(q,e,cd))}
  finally{IA.busy=false;iaHead();iaDraw()}}
 
@@ -1786,8 +1808,8 @@ document.addEventListener('click',ev=>{const g=$('#gs');if(ev.target===g){gsClos
  else if(a==='iaopen'){if($('#iapanel').hidden)iaOpen();else iaClose()}
  else if(a==='iaclose')iaClose();
  else if(a==='iacfg')iaCfgShow();
- else if(a==='iasave'){const c0=iaCfg(),p=$('#iaprov').value,k=$('#iakey').value.trim(),m=$('#iamodel').value.trim();localSet('ia-prov',p||'local');if(p==='gemini'){if(k||!FBK.k||!c0.fb){localSet('gemini-key',k);localSet('ia-key','')}}else if(p)localSet('ia-key',k);localSet('ia-model',m&&m!==IADEF[p]?m:'');IA.gm='';$('#iacfg').hidden=true;iaHead();toast(p==='gemini'&&!k&&FBK.k?'IA en línea con Gemini usando la clave compartida del taller (Firebase).':p&&k?'IA en línea configurada: '+(p==='gemini'?'Gemini':'Claude')+'. La clave queda solo en este navegador.':'Copiloto en modo base local (sin IA en línea).')}
- else if(a==='iadelkey'){localSet('ia-key','');localSet('gemini-key','');IA.gm='';$('#iakey').value='';iaHead();toast('Clave API borrada de este navegador.')}
+ else if(a==='iasave'){const c0=iaCfg(),p=$('#iaprov').value,k=$('#iakey').value.trim(),m=$('#iamodel').value.trim();localSet('ia-prov',p||'local');if(p==='gemini'){if(k||!FBK.k||!c0.fb){localSet('gemini-key',k);localSet('ia-key','')}}else if(p)localSet('ia-key',k);localSet('ia-model',m&&m!==IADEF[p]?m:'');localSet('ia-auto','');IA.gm='';$('#iacfg').hidden=true;iaHead();toast(p==='gemini'&&!k&&FBK.k?'IA en línea con Gemini usando la clave compartida del taller (Firebase).':p&&k?'IA en línea configurada: '+(p==='gemini'?'Gemini':'Claude')+'. La clave queda solo en este navegador.':'Copiloto en modo base local (sin IA en línea).')}
+ else if(a==='iadelkey'){localSet('ia-key','');localSet('gemini-key','');localSet('ia-auto','');IA.gm='';$('#iakey').value='';iaHead();toast('Clave API borrada de este navegador.')}
  else if(a==='iasend')iaSend();
  else if(a==='iaeqset'){F.eq=b.dataset.id;render();iaHead()}
  else if(a==='seteq'||a==='eqall')setTimeout(iaHead)});
