@@ -91,6 +91,7 @@ textarea{min-height:80px}input[type=checkbox],input[type=radio]{width:22px;heigh
 .v3hint{margin:0;padding:6px 12px 10px;font-size:12px;color:#8f959b}
 @media(max-width:600px){.v3ctl{width:100%}.v3ctl button,.v3ctl select{flex:1 1 auto;font-size:13px;padding:4px 8px}.v3stage{height:clamp(280px,78vw,420px)}}
 @media print{.v3dslot{display:none!important}}
+.v3tog{border-color:var(--y)!important;color:var(--y)!important}.v3d.off .v3ctl>:not(.v3tog),.v3d.off .v3body{display:none}.v3d.off .v3hd{padding-bottom:10px}
 
 /* Ronda 18: vista de celular ordenada (barra superior + menú plegable) */
 .mtop{display:none}
@@ -2017,7 +2018,7 @@ document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='adj_file')
    El visor es un único elemento persistente que se mueve al hueco .v3dslot de la Ficha de Inventario o de la vista previa «Ficha técnica»,
    para no reiniciarse con cada render; se detiene solo cuando no está en pantalla. */
 const V3={el:null,eq:'',pick:'',auto:true,loto:false,raf:0,ok:false,err:'',t0:0,last:0,drag:null,ptr:new Map(),idle:0,
- th:.75,ph:1.12,r:11,tg:null,goal:null,pins:[],anim:null,scene:null,cam:null,ren:null,root:null,open:-1,hover:-1};
+ th:.75,ph:1.12,r:11,shown:null,tg:null,goal:null,pins:[],anim:null,scene:null,cam:null,ren:null,root:null,open:-1,hover:-1};
 const V3SRC=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'];
 function v3Lib(){if(window.THREE)return Promise.resolve();if(V3.libP)return V3.libP;
  V3.libP=new Promise((ok,ko)=>{let i=0;const nx=()=>{if(i>=V3SRC.length){V3.libP=null;return ko(new Error('sin conexión'))}const s=document.createElement('script');s.src=V3SRC[i++];s.async=true;s.onload=()=>window.THREE?ok():nx();s.onerror=()=>{s.remove();nx()};document.head.appendChild(s)};nx()});return V3.libP}
@@ -2028,12 +2029,13 @@ const V3SYS={
  raptor:[['MOT','Motor diésel',['MOT','COM'],/motor diesel|motor/,/tren de potencia|mecan/],['HID','Sistema hidráulico y bombas',['HID'],/hidraul/,/hidraul/],['TRN','Transmisión / tren de potencia',['TRN','FRE'],/tren|transm|frenos/,/tren de potencia|mecan/],['REF','Sistema de enfriamiento',['REF'],/enfri|refrig|aire y agua/,/hidraul/],['LOTO','Punto de bloqueo LOTO (interruptor general / tablero eléctrico)',['ELE'],/electric|motor electrico/,/electric/],['IMP','Implemento: viga de avance y perforadora',['PER','IMP'],/perforadora|viga|brazo/,/perforac|neumat/]],
  boomer:[['MOT','Motor diésel',['MOT','COM'],/motor diesel|motor/,/tren de potencia|mecan/],['HID','Sistema hidráulico y bombas',['HID'],/hidraul/,/hidraul/],['TRN','Transmisión / tren de rodaje',['TRN','FRE'],/tren|transm|portador|carrier|frenos/,/tren de potencia|mecan/],['REF','Sistema de enfriamiento',['REF'],/enfri|refrig|agua/,/hidraul/],['LOTO','Punto de bloqueo LOTO (interruptor general / consola)',['ELE'],/electric|consola/,/electric/],['IMP','Implemento: pluma telescópica, viga y perforadora',['PER','IMP'],/perforadora|pluma|brazo|viga/,/perforac|neumat/]]};
 function v3Build(){const d=document.createElement('div');d.className='v3d';d.id='v3d';
- d.innerHTML=`<div class="v3hd"><div class="v3tt"><b id="v3t">Modelo 3D</b><small id="v3s"></small></div><div class="v3ctl"><button type="button" data-v3="rot" aria-pressed="true">⏯️ Auto-rotar</button><button type="button" data-v3="loto" aria-pressed="false">🔒 Ver puntos LOTO</button><button type="button" data-v3="ctr">🔄 Centrar vista</button><select id="v3sys" aria-label="Ir a un sistema"><option value="">Sistema…</option></select></div></div>
- <div class="v3eqs" id="v3eqs" hidden></div><div class="v3stage" id="v3stage"><canvas id="v3c" aria-label="Modelo 3D del equipo: arrastre para girar"></canvas><div class="v3pins" id="v3pins"></div><div class="v3card" id="v3card" hidden></div><div class="v3msg" id="v3msg">Cargando visor 3D…</div></div>
- <p class="v3hint">Arrastre para girar · rueda o pellizco para acercar · toque un punto para ver el sistema</p>`;
+ d.innerHTML=`<div class="v3hd"><div class="v3tt"><b id="v3t">Modelo 3D</b><small id="v3s"></small></div><div class="v3ctl"><button type="button" class="v3tog" data-v3="tog" aria-expanded="true" aria-controls="v3body">🧊 Ocultar vista 3D</button><button type="button" data-v3="rot" aria-pressed="true">⏯️ Auto-rotar</button><button type="button" data-v3="loto" aria-pressed="false">🔒 Ver puntos LOTO</button><button type="button" data-v3="ctr">🔄 Centrar vista</button><select id="v3sys" aria-label="Ir a un sistema"><option value="">Sistema…</option></select></div></div>
+ <div class="v3body" id="v3body"><div class="v3eqs" id="v3eqs" hidden></div><div class="v3stage" id="v3stage"><canvas id="v3c" aria-label="Modelo 3D del equipo: arrastre para girar"></canvas><div class="v3pins" id="v3pins"></div><div class="v3card" id="v3card" hidden></div><div class="v3msg" id="v3msg">Cargando visor 3D…</div></div>
+ <p class="v3hint">Arrastre para girar · rueda o pellizco para acercar · toque un punto para ver el sistema</p></div>`;
  V3.el=d;const st=d.querySelector('#v3stage'),cv=d.querySelector('#v3c');
  d.addEventListener('click',ev=>{const b=ev.target.closest('[data-v3]');if(b){const a=b.dataset.v3;
-   if(a==='rot'){V3.auto=!V3.auto;b.setAttribute('aria-pressed',String(V3.auto));b.classList.toggle('on',V3.auto)}
+   if(a==='tog'){v3Show(!V3.shown);return}
+   if(a==='rot'){v3Rot(!V3.auto)}
    else if(a==='loto'){V3.loto=!V3.loto;b.setAttribute('aria-pressed',String(V3.loto));b.classList.toggle('on',V3.loto);const i=V3.pins.findIndex(p=>p.k==='LOTO');if(V3.loto&&i>=0){v3Focus(i)}else v3Card(-1);v3PinsDraw()}
    else if(a==='ctr'){v3Home();v3Card(-1)}
    else if(a==='eq'){V3.pick=b.dataset.id;v3Mount()}return}
@@ -2052,6 +2054,11 @@ function v3Build(){const d=document.createElement('div');d.className='v3d';d.id=
  if(window.ResizeObserver)new ResizeObserver(()=>v3Size()).observe(st);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)v3Start()});
  return d}
+/* Ronda 29: panel plegable (desplegado en PC > 768 px, plegado en celular/tablet); plegado = sin render ni carga de Three.js */
+function v3Show(on){V3.shown=!!on;if(!V3.el)return;const d=V3.el,b=d.querySelector('[data-v3="tog"]');d.classList.toggle('off',!V3.shown);b.setAttribute('aria-expanded',String(V3.shown));b.textContent=V3.shown?'🧊 Ocultar vista 3D':'🧊 Mostrar vista 3D';
+ if(V3.shown)v3Mount();else{if(V3.raf){cancelAnimationFrame(V3.raf);V3.raf=0}v3Card(-1)}}
+function v3Rot(on){V3.auto=!!on;const b=V3.el&&V3.el.querySelector('[data-v3="rot"]');if(b){b.setAttribute('aria-pressed',String(V3.auto));b.classList.toggle('on',V3.auto)}}
+const v3Ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 function v3Size(){if(!V3.ren||!V3.el)return;const st=V3.el.querySelector('#v3stage'),w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;V3.ren.setSize(w,h,false);V3.cam.aspect=w/h;V3.cam.updateProjectionMatrix()}
 function v3Init(){if(V3.ren)return;const T=THREE,cv=V3.el.querySelector('#v3c');
  V3.ren=new T.WebGLRenderer({canvas:cv,antialias:true});V3.ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));V3.ren.setClearColor(0x1b1f23);
@@ -2146,21 +2153,27 @@ function v3CardPos(){const c=V3.el.querySelector('#v3card');if(c.hidden)return;c
  const W=st.clientWidth,H=st.clientHeight,cw=c.offsetWidth,ch=c.offsetHeight,x=parseFloat(b.style.left)||0,y=parseFloat(b.style.top)||0;
  if(W<520){c.style.left='8px';c.style.right='8px';c.style.top='auto';c.style.bottom='8px';return}c.style.right='auto';c.style.bottom='auto';
  let l=x+22,t=y-ch/2;if(l+cw>W-8)l=x-22-cw;c.style.left=Math.max(8,l)+'px';c.style.top=Math.min(H-ch-8,Math.max(8,t))+'px'}
-function v3Home(){if(!V3.home)return;V3.goal={tgt:new THREE.Vector3(...V3.home.tgt),r:V3.home.r,th:.75,ph:1.12}}
-function v3Focus(i){const p=V3.pins[i];if(!p||!p.a)return;const v=new THREE.Vector3();p.a.getWorldPosition(v);V3.goal={tgt:v,r:7.5,th:V3.th,ph:1.05,follow:i};V3.idle=performance.now()+6000;v3Card(i);const s=V3.el.querySelector('#v3sys');if(s)s.value=p.k}
-function v3Frame(ts){V3.raf=0;if(!V3.el||!document.body.contains(V3.el)||document.hidden||!V3.ren)return;
+function v3Tween(tgt,r,th,ph,follow){const c=V3.tg.clone();let t0=V3.th;th=t0+Math.atan2(Math.sin(th-t0),Math.cos(th-t0));V3.goal={from:{tg:c,r:V3.r,th:t0,ph:V3.ph},tgt,r,th,ph,follow,t0:performance.now(),dur:800}}
+function v3Home(){if(!V3.home)return;v3Tween(new THREE.Vector3(...V3.home.tgt),V3.home.r,.75,1.12,null)}
+function v3Focus(i){const p=V3.pins[i];if(!p||!p.a)return;v3Rot(false);const v=new THREE.Vector3(),c=new THREE.Vector3();p.a.getWorldPosition(v);
+ /* la cámara se coloca del lado del punto (mirando desde fuera del equipo hacia la pieza) */
+ if(V3.root){new THREE.Box3().setFromObject(V3.root).getCenter(c)}let th=Math.atan2(v.z-c.z,v.x-c.x);if(Math.hypot(v.x-c.x,v.z-c.z)<.4)th=V3.th;
+ const ph=v.y>2.2?.85:1.1;v3Tween(v,6.5,th,ph,i);v3Card(i);const s=V3.el.querySelector('#v3sys');if(s)s.value=p.k}
+function v3Frame(ts){V3.raf=0;if(!V3.shown||!V3.el||!document.body.contains(V3.el)||document.hidden||!V3.ren)return;
  const t=ts/1000,dt=Math.min(.05,(ts-(V3.last||ts))/1000);V3.last=ts;
  if(V3.anim)V3.anim(t);
  if(V3.auto&&!V3.ptr.size&&ts>V3.idle&&!V3.goal)V3.th+=dt*.25;
- if(V3.goal){const g=V3.goal,k=Math.min(1,dt*3.5);if(g.follow!=null&&V3.pins[g.follow])V3.pins[g.follow].a.getWorldPosition(g.tgt);V3.tg.lerp(g.tgt,k);V3.r+=(g.r-V3.r)*k;V3.ph+=(g.ph-V3.ph)*k;if(g.follow==null)V3.th+=(g.th+Math.round((V3.th-g.th)/(Math.PI*2))*Math.PI*2-V3.th)*k;if(Math.abs(g.r-V3.r)<.02&&V3.tg.distanceTo(g.tgt)<.02&&g.follow==null)V3.goal=null}
+ if(V3.goal){const g=V3.goal;if(g.follow!=null&&V3.pins[g.follow])V3.pins[g.follow].a.getWorldPosition(g.tgt);
+  if(g.from){const x=Math.min(1,(performance.now()-g.t0)/g.dur),e=v3Ease(x);V3.tg.copy(g.from.tg).lerp(g.tgt,e);V3.r=g.from.r+(g.r-g.from.r)*e;V3.th=g.from.th+(g.th-g.from.th)*e;V3.ph=g.from.ph+(g.ph-g.from.ph)*e;if(x>=1){g.from=null;if(g.follow==null)V3.goal=null}}
+  else V3.tg.lerp(g.tgt,Math.min(1,dt*6))}
  const c=V3.cam;c.position.set(V3.tg.x+V3.r*Math.sin(V3.ph)*Math.cos(V3.th),V3.tg.y+V3.r*Math.cos(V3.ph),V3.tg.z+V3.r*Math.sin(V3.ph)*Math.sin(V3.th));c.lookAt(V3.tg);
  V3.ren.render(V3.scene,c);
  const st=V3.el.querySelector('#v3stage'),W=st.clientWidth,H=st.clientHeight,v=new THREE.Vector3(),bs=V3.el.querySelectorAll('.v3pin');
  V3.pins.forEach((p,i)=>{const b=bs[i];if(!b||!p.a)return;p.a.getWorldPosition(v);v.project(c);const vis=v.z<1&&v.x>-1.1&&v.x<1.1&&v.y>-1.1&&v.y<1.1;b.style.display=vis?'':'none';b.style.left=((v.x+1)/2*W).toFixed(1)+'px';b.style.top=((1-v.y)/2*H).toFixed(1)+'px'});
  v3CardPos();V3.raf=requestAnimationFrame(v3Frame)}
-function v3Start(){if(V3.ren&&!V3.raf&&V3.el&&document.body.contains(V3.el)){V3.last=0;V3.raf=requestAnimationFrame(v3Frame)}}
+function v3Start(){if(V3.shown&&V3.ren&&!V3.raf&&V3.el&&document.body.contains(V3.el)){V3.last=0;V3.raf=requestAnimationFrame(v3Frame)}}
 function v3Slot(){const pv=document.getElementById('pv');if(pv&&!pv.hidden){const s=document.querySelector('#pvdoc .v3dslot');if(s)return s}return document.querySelector('#app .v3dslot')}
-function v3Mount(){const s=v3Slot();if(!s)return;if(!V3.el)v3Build();if(V3.el.parentNode!==s)s.appendChild(V3.el);
+function v3Mount(){const s=v3Slot();if(!s)return;if(!V3.el)v3Build();if(V3.el.parentNode!==s)s.appendChild(V3.el);if(V3.shown==null){V3.shown=window.innerWidth>768;v3Show(V3.shown);return}if(!V3.shown)return;
  const chips=V3.el.querySelector('#v3eqs'),fixed=s.dataset.eq||F.eq,eqs=D.equipos.filter(x=>V3K(x));
  chips.hidden=!!fixed||eqs.length<2;if(!chips.hidden)chips.innerHTML='<span>Ver en 3D:</span>'+eqs.map(x=>`<button type="button" data-v3="eq" data-id="${esc(x.id)}" class="${x.id===(V3.pick||eqs[0].id)?'on':''}">${esc(shortCod(x))}</button>`).join('');
  const id=fixed||(eqById(V3.pick)?V3.pick:(eqs[0]||D.equipos[0]||{}).id);
