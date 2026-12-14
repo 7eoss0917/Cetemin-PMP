@@ -1706,12 +1706,25 @@ async function iaAsk(q,e,c){const model=c.model||IADEF[c.prov],sys=iaSysEq(e,q);
   if(j.stop_reason==='refusal')return{refusal:true,code:'BLOQUEO'};
   return{text:(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim(),model}}
  /* Gemini: respuesta rápida (sin pensamiento interno, 3072 tokens) y cadena de respaldo de 3 modelos antes del modo local */
- const body=JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]})),generationConfig:{temperature:0.3,maxOutputTokens:3072,thinkingConfig:{thinkingBudget:0}}});
- const bodyNT=body.replace(',"thinkingConfig":{"thinkingBudget":0}','');
- const gurl=mo=>'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(mo)+':generateContent?key='+encodeURIComponent(c.key);
- const call=mo=>timed(async sg=>{const post=b=>fetch(gurl(mo),{method:'POST',headers:{'content-type':'application/json'},body:b,signal:sg});let r=await post(body),j=await r.json().catch(()=>({}));
-  if(r.status===400&&/thinking/i.test(String((j.error&&j.error.message)||''))){r=await post(bodyNT);j=await r.json().catch(()=>({}))}return{r,j}});
- /* Ronda 21: gemini-2.5-flash → (2 s si 429/503/sin respuesta) gemini-2.5-flash → gemini-2.0-flash → modo local. Un modelo que da 404 no se repite. */
+ /* Ronda 22: thinkingBudget 0 en 2.x; los Gemini 3.x no permiten apagar el pensamiento: se pide el nivel mínimo */
+ const gbody=tc=>JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]})),generationConfig:Object.assign({temperature:0.3,maxOutputTokens:3072},tc?{thinkingConfig:tc}:{})});
+ const tcOf=mo=>/^gemini-[3-9]/.test(mo)?{thinkingLevel:'minimal'}:{thinkingBudget:0};
+ /* URL exacta: https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${apiKey} (sin /v1/, sin // ni espacios) */
+ const GBASE='https://generativelanguage.googleapis.com/v1beta/models',gkey=String(c.key||'').replace(/[\s"'<>]/g,'');
+ const gurl=mo=>GBASE+'/'+String(mo).replace(/^models\//,'').trim()+':generateContent?key='+gkey;
+ const call=mo=>timed(async sg=>{const post=b=>fetch(gurl(mo),{method:'POST',headers:{'content-type':'application/json'},body:b,signal:sg});let r=await post(gbody(tcOf(mo))),j=await r.json().catch(()=>({}));
+  if(r.status===400&&/thinking/i.test(String((j.error&&j.error.message)||''))){r=await post(/^gemini-[3-9]/.test(mo)?gbody({thinkingLevel:'low'}):gbody(null));j=await r.json().catch(()=>({}));
+   if(r.status===400&&/thinking/i.test(String((j.error&&j.error.message)||''))){r=await post(gbody(null));j=await r.json().catch(()=>({}))}}return{r,j}});
+ /* si gemini-2.5-flash da 404: se consulta la lista de modelos de la clave y se usa el primero activo con generateContent (de preferencia «flash») */
+ const gfind=async()=>{if(IA.autoK===gkey&&IA.auto)return IA.auto;
+  try{const {r,j}=await timed(async sg=>{const r=await fetch(GBASE+'?key='+gkey+'&pageSize=1000',{signal:sg});return{r,j:await r.json().catch(()=>({}))}});
+   if(!r.ok){console.error('[Copiloto IA] lista de modelos: HTTP '+r.status,(j.error&&j.error.message)||'');return ''}
+   const M=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>String(m.name||'').replace(/^models\//,'')).filter(n=>/^gemini-/.test(n)&&!gone.has(n)&&!/embed|tts|image|audio|live|vision|aqa|learnlm|robotic|computer|native|thinking/i.test(n));
+   const pick=M.find(n=>/flash/.test(n)&&!/lite|preview|exp/.test(n))||M.find(n=>/flash/.test(n))||M[0]||'';
+   console.error('[Copiloto IA] modelos activos de la clave: '+(M.join(', ')||'ninguno')+' → uso '+(pick||'—'));if(pick){IA.auto=pick;IA.autoK=gkey}return pick}
+  catch(err){console.error('[Copiloto IA] no se pudo leer la lista de modelos',err);return ''}};
+ /* Ronda 21/22: gemini-2.5-flash → (2 s si 429/503/sin respuesta) gemini-2.5-flash → gemini-2.0-flash → modo local. Un modelo que da 404 no se repite;
+    con el primer 404 se consulta la lista de modelos activos de la clave y se prueba el elegido a continuación. */
  const Q=[IA_GEM,IA_GEM,IA_GEM2],gone=new Set();let code='',wait=false;
  for(let k=0;k<Q.length;k++){const mo=Q[k];if(gone.has(mo)||(k>0&&mo===Q[k-1]&&!wait))continue;
   if(wait){console.error('[Copiloto IA] reintento en 2 s con '+mo);await sleep(2000)}
@@ -1721,7 +1734,7 @@ async function iaAsk(q,e,c){const model=c.model||IADEF[c.prov],sys=iaSysEq(e,q);
    const text=((cd.content&&cd.content.parts)||[]).map(p=>p.text||'').join('').trim();if(!text){code='VACÍA';console.error('[Copiloto IA] Gemini '+mo+': respuesta vacía');wait=false;continue}
    return{text,model:mo}}
   code=String(r.status);console.error('[Copiloto IA] Gemini '+mo+': HTTP '+r.status,em);
-  if(r.status===404||(r.status===400&&/not found|not supported|no longer|unavailable|deprecat/i.test(em))){gone.add(mo);wait=false;continue}
+  if(r.status===404||(r.status===400&&/not found|not supported|no longer|unavailable|deprecat/i.test(em))){gone.add(mo);wait=false;if(!Q.auto){Q.auto=1;const am=await gfind();if(am&&!gone.has(am)&&!Q.slice(k+1).includes(am))Q.splice(k+1,0,am)}continue}
   if(r.status===429||r.status>=500){if(r.status===429)IA.quota=Date.now();wait=true;continue}
   break}/* 400/401/403: clave o petición inválida, otro modelo no lo resolvería */
  throw fail(code||'SIN RED','Gemini no respondió (código '+(code||'sin red')+')')}
